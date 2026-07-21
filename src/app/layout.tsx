@@ -30,12 +30,15 @@ export default function RootLayout({
       <body className="bg-porcelain font-body text-ink antialiased">
         <header className="border-b border-line">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-            <Link href="/" className="font-display text-xl tracking-wide">
+            <Link
+              href="/"
+              className="font-display text-xl tracking-wide focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+            >
               Lucena
             </Link>
             <Link
               href="/#coleccion"
-              className="text-sm text-ink/70 transition-colors hover:text-caramel"
+              className="text-sm text-ink/70 transition-colors hover:text-caramel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
             >
               La colección
             </Link>

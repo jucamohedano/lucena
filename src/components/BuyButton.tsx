@@ -30,8 +30,9 @@ export function BuyButton({ slug }: { slug: string }) {
           <button
             type="button"
             aria-label="Reducir cantidad"
+            disabled={quantity <= 1}
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            className="px-4 py-3 text-lg hover:bg-line/50 focus-visible:outline-2 focus-visible:outline-caramel"
+            className="px-4 py-3 text-lg enabled:hover:bg-line/50 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-caramel"
           >
             −
           </button>
@@ -41,8 +42,9 @@ export function BuyButton({ slug }: { slug: string }) {
           <button
             type="button"
             aria-label="Aumentar cantidad"
+            disabled={quantity >= MAX_QUANTITY}
             onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
-            className="px-4 py-3 text-lg hover:bg-line/50 focus-visible:outline-2 focus-visible:outline-caramel"
+            className="px-4 py-3 text-lg enabled:hover:bg-line/50 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-caramel"
           >
             +
           </button>
