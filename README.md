@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lucena — galletas artesanas (prototype)
 
-## Getting Started
+Prototype shop for handmade artisan cookies: Next.js + TypeScript +
+Tailwind CSS, with Stripe Checkout in test mode. All brand content is
+placeholder until real photography and copy exist.
 
-First, run the development server:
+## Setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. `npm install`
+2. Copy `.env.example` to `.env.local` and set your Stripe TEST secret key
+   (`sk_test_…` from dashboard.stripe.com → test mode → Developers → API keys).
+3. `npm run dev` → http://localhost:3000
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Try the purchase flow
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Pick a cookie, click **Comprar**, and pay with Stripe's test card
+`4242 4242 4242 4242` (any future expiry, any CVC, any name). You'll be
+redirected to `/gracias`. No real money moves in test mode.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Commands
 
-## Learn More
+- `npm run dev` — development server
+- `npm test` — unit tests (Vitest)
+- `npm run build` — production build
 
-To learn more about Next.js, take a look at the following resources:
+## Editing the catalog
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Products live in `src/data/products.ts`; images in `public/galletas/`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Before deploying (deliberately not done yet)
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Replace the `Origin`-header trust in `src/app/api/checkout/route.ts`
+  with an `APP_URL` env var (see final review note).
+- Swap placeholder images and copy for real content.
+- Switch to live Stripe keys only when the above is done.

@@ -27,7 +27,7 @@ describe("parseCheckoutRequest", () => {
     expect(result).toEqual({ ok: false, error: "Producto no encontrado" });
   });
 
-  it.each([0, -1, 1.5, "2", NaN, MAX_QUANTITY + 1])(
+  it.each([0, -1, 1.5, "2", NaN, undefined, MAX_QUANTITY + 1])(
     "rejects invalid quantity %p",
     (quantity) => {
       const result = parseCheckoutRequest({ slug: valid.slug, quantity });
