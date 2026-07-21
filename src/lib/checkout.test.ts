@@ -92,6 +92,17 @@ describe("parseEstucheRequest", () => {
     },
   );
 
+  it("distinguishes the non-object error from the estuche error", () => {
+    expect(parseEstucheRequest(null)).toEqual({
+      ok: false,
+      error: "Petición no válida",
+    });
+    expect(parseEstucheRequest({ estuche: null })).toEqual({
+      ok: false,
+      error: "Estuche no válido",
+    });
+  });
+
   it("rejects an unknown slug", () => {
     const result = parseEstucheRequest({ estuche: { "no-existe": 12 } });
     expect(result).toEqual({ ok: false, error: "Estuche no válido" });
