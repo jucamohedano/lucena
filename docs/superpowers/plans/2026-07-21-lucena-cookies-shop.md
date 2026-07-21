@@ -98,17 +98,18 @@ git commit -m "chore: scaffold Next.js app with TypeScript and Tailwind"
 - [ ] **Step 1: Install test dependencies**
 
 ```bash
-npm install -D vitest vite-tsconfig-paths
+npm install -D vitest
 ```
 
 - [ ] **Step 2: Create `vitest.config.ts`**
 
 ```ts
 import { defineConfig } from "vitest/config";
-import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
-  plugins: [tsconfigPaths()],
+  resolve: {
+    tsconfigPaths: true,
+  },
   test: {
     environment: "node",
   },
