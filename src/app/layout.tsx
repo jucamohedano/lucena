@@ -15,9 +15,20 @@ const workSans = Work_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
   title: "Lucena — Galletas artesanas hechas a mano",
   description:
     "Obrador artesano de galletas en Lucena. Ingredientes nobles, manos expertas y recetas de siempre.",
+  openGraph: {
+    title: "Lucena — Galletas artesanas hechas a mano",
+    description:
+      "Hechas a mano, en lotes pequeños, sin conservantes. Elige tu receta o crea tu propio estuche de doce.",
+    type: "website",
+    locale: "es_ES",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export default function RootLayout({
