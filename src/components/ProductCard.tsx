@@ -20,6 +20,17 @@ export function ProductCard({ product }: { product: Product }) {
         <h3 className="font-display text-lg">{product.name}</h3>
         <p className="text-sm text-ink/60">{formatPriceEUR(product.priceCents)}</p>
       </div>
+      <p className="mt-1 text-sm italic text-ink/60">{product.sensory}</p>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {product.notes.map((note) => (
+          <li
+            key={note}
+            className="rounded-full border border-laurel/40 px-3 py-1 text-xs text-laurel"
+          >
+            {note}
+          </li>
+        ))}
+      </ul>
     </Link>
   );
 }
