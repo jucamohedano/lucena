@@ -53,6 +53,12 @@ describe("products catalog", () => {
     }
   });
 
+  it("has the estuche illustration", () => {
+    expect(
+      existsSync(join(process.cwd(), "public", "galletas", "estuche.svg")),
+    ).toBe(true);
+  });
+
   it("has shared ficha facts", () => {
     expect(FICHA.length).toBeGreaterThanOrEqual(3);
     for (const f of FICHA) {

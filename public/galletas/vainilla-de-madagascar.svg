@@ -1,6 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Vainilla">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Galleta de vainilla de Madagascar">
   <rect width="800" height="800" fill="#f7f2e9"/>
-  <circle cx="400" cy="400" r="230" fill="#e9dbc0"/>
-  <circle cx="400" cy="400" r="230" fill="none" stroke="#221d18" stroke-opacity="0.08" stroke-width="2"/>
-  <text x="400" y="424" font-family="Georgia, serif" font-size="40" text-anchor="middle" fill="#221d18" opacity="0.55">Vainilla</text>
+  <ellipse cx="400" cy="558" rx="250" ry="46" fill="#221d18" opacity="0.10"/>
+  <g transform="rotate(-8 400 400)">
+    <path d="M400 168c128 0 238 96 242 212 4 124-104 228-242 228s-244-104-240-228C164 262 272 168 400 168Z" fill="#ecdcb8"/>
+    <path d="M400 188c116 0 216 86 220 190 4 112-94 206-220 206s-222-94-218-206C186 272 284 188 400 188Z" fill="#f2e6c9"/>
+    <path d="M330 250c40-28 100-34 152-12" stroke="#f8f0da" stroke-width="18" stroke-linecap="round" fill="none" opacity="0.85"/>
+    <g fill="#d3bd92" opacity="0.55">
+      <circle cx="306" cy="330" r="7"/><circle cx="478" cy="298" r="6"/><circle cx="528" cy="404" r="6"/>
+      <circle cx="336" cy="470" r="6"/><circle cx="272" cy="410" r="5"/><circle cx="450" cy="524" r="6"/>
+    </g>
+    <g stroke="#4a3728" stroke-linecap="round" fill="none">
+      <path d="M300 470C345 425 415 366 500 340" stroke-width="15"/>
+      <path d="M500 340c22-8 40-10 56-4" stroke-width="8"/>
+      <path d="M500 340c18-16 34-24 52-26" stroke-width="8"/>
+    </g>
+    <path d="M312 458C356 414 424 362 494 340" stroke="#f2e6c9" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.5"/>
+    <g fill="#4a3728">
+      <circle cx="330" cy="392" r="4"/><circle cx="366" cy="352" r="3.5"/><circle cx="412" cy="322" r="4"/>
+      <circle cx="452" cy="298" r="3.5"/><circle cx="288" cy="428" r="3.5"/><circle cx="356" cy="452" r="4"/>
+      <circle cx="404" cy="416" r="3.5"/><circle cx="448" cy="380" r="4"/><circle cx="492" cy="398" r="3.5"/>
+      <circle cx="438" cy="452" r="4"/><circle cx="500" cy="452" r="3.5"/><circle cx="316" cy="316" r="3.5"/>
+      <circle cx="382" cy="500" r="3.5"/><circle cx="524" cy="356" r="3.5"/>
+    </g>
+  </g>
 </svg>

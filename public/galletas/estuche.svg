@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Estuche de doce galletas">
+  <rect width="800" height="800" fill="#fbfaf7"/>
+  <ellipse cx="400" cy="612" rx="278" ry="42" fill="#221d18" opacity="0.10"/>
+  <g transform="rotate(-7 405 240)">
+    <rect x="190" y="152" width="430" height="172" rx="16" fill="#42503c"/>
+    <rect x="212" y="172" width="386" height="132" rx="12" fill="#37422f"/>
+    <rect x="190" y="152" width="430" height="30" rx="15" fill="#fbfaf7" opacity="0.06"/>
+  </g>
+  <rect x="185" y="300" width="430" height="168" rx="16" fill="#37422f"/>
+  <g>
+    <circle cx="252" cy="384" r="56" fill="#e8c88f"/>
+    <g fill="#f7f0df" stroke="#c9a05a" stroke-width="2">
+      <ellipse cx="240" cy="374" rx="11" ry="5" transform="rotate(-24 240 374)"/>
+      <ellipse cx="266" cy="396" rx="10" ry="4.5" transform="rotate(20 266 396)"/>
+    </g>
+    <circle cx="252" cy="360" r="4" fill="#b5761f"/>
+  </g>
+  <g>
+    <circle cx="350" cy="392" r="56" fill="#7d5540"/>
+    <g fill="#3e2723">
+      <rect x="330" y="368" width="13" height="11" rx="3" transform="rotate(-16 336 373)"/>
+      <rect x="360" y="384" width="12" height="10" rx="3" transform="rotate(14 366 389)"/>
+      <rect x="338" y="404" width="11" height="10" rx="3" transform="rotate(28 343 409)"/>
+    </g>
+  </g>
+  <g>
+    <circle cx="450" cy="386" r="56" fill="#d6cc90"/>
+    <g fill="#7d8f5a">
+      <circle cx="438" cy="370" r="4.5"/><circle cx="464" cy="382" r="5"/><circle cx="444" cy="402" r="4.5"/>
+    </g>
+  </g>
+  <g>
+    <circle cx="548" cy="394" r="56" fill="#eac084"/>
+    <g transform="rotate(-18 542 384)">
+      <path d="M522 384a20 20 0 0 0 40 0Z" fill="#e59a4f"/>
+      <path d="M527 384a15 15 0 0 0 30 0Z" fill="#f4c98a"/>
+    </g>
+    <path d="M556 414c8-8 18-8 24-2" stroke="#c77b3f" stroke-width="4" stroke-linecap="round" fill="none"/>
+  </g>
+  <rect x="170" y="424" width="460" height="168" rx="18" fill="#42503c"/>
+  <rect x="178" y="424" width="444" height="10" rx="5" fill="#fbfaf7" opacity="0.08"/>
+  <rect x="170" y="490" width="460" height="10" fill="#96682e"/>
+  <ellipse cx="381" cy="495" rx="15" ry="8" fill="#96682e" transform="rotate(-18 381 495)"/>
+  <ellipse cx="419" cy="495" rx="15" ry="8" fill="#96682e" transform="rotate(18 419 495)"/>
+  <circle cx="400" cy="495" r="7" fill="#96682e"/>
+  <circle cx="400" cy="495" r="7" fill="#221d18" opacity="0.15"/>
+</svg>
