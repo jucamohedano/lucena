@@ -60,9 +60,22 @@ describe("POST /api/checkout", () => {
   });
 
   it("returns 500 when Stripe fails", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     createSession.mockRejectedValue(new Error("stripe down"));
     const res = await POST(request({ slug: products[0].slug, quantity: 1 }));
     expect(res.status).toBe(500);
     expect((await res.json()).error).toBeTruthy();
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it("returns 500 when the Stripe key is not configured", async () => {
+    vi.stubEnv("STRIPE_SECRET_KEY", "");
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await POST(request({ slug: products[0].slug, quantity: 1 }));
+    expect(res.status).toBe(500);
+    expect(createSession).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
   });
 });
