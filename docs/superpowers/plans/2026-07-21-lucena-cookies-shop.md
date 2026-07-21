@@ -16,7 +16,7 @@
 - Currency is EUR. Prices are integer cents (`priceCents`) and live ONLY in `src/data/products.ts`; the client never sends a price.
 - No database. Editing `src/data/products.ts` is how the catalog changes.
 - Stripe test mode only. `STRIPE_SECRET_KEY` lives in `.env.local` (git-ignored). Never use a `NEXT_PUBLIC_` prefix for it.
-- Design direction: elegant minimalist ("luxury patisserie"). Tokens: porcelain `#fbfaf7` background, ink `#221d18`, caramel accent `#96682e`, hairline `#e9e4db`. Display font Prata, body font Work Sans.
+- Design direction: elegant minimalist ("luxury patisserie"). Tokens: porcelain `#fbfaf7` background, ink `#221d18`, caramel accent `#96682e`, hairline `#e9e4db`, error `#9c3d2e`; pure white (`bg-white`) is the sanctioned neutral for image plates and content bands. Display font Prata, body font Work Sans.
 - Tests run with `npm test` (Vitest). TDD for all logic; visual pages are verified by running the app.
 - Commit after every task (small, frequent commits).
 
@@ -694,6 +694,7 @@ git commit -m "feat: add Stripe Checkout API route"
   --color-ink: #221d18;
   --color-caramel: #96682e;
   --color-line: #e9e4db;
+  --color-error: #9c3d2e;
   --font-display: var(--font-prata), serif;
   --font-body: var(--font-worksans), sans-serif;
 }
@@ -968,7 +969,7 @@ export function BuyButton({ slug }: { slug: string }) {
         </button>
       </div>
       {status === "error" && (
-        <p role="alert" className="mt-4 text-sm text-red-700">
+        <p role="alert" className="mt-4 text-sm text-error">
           No se ha podido iniciar el pago. Inténtalo de nuevo.
         </p>
       )}

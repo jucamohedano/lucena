@@ -5,6 +5,7 @@
   --color-ink: #221d18;
   --color-caramel: #96682e;
   --color-line: #e9e4db;
+  --color-error: #9c3d2e;
   --font-display: var(--font-prata), serif;
   --font-body: var(--font-worksans), sans-serif;
 }

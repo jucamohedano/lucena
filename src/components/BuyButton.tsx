@@ -57,7 +57,7 @@ export function BuyButton({ slug }: { slug: string }) {
         </button>
       </div>
       {status === "error" && (
-        <p role="alert" className="mt-4 text-sm text-red-700">
+        <p role="alert" className="mt-4 text-sm text-error">
           No se ha podido iniciar el pago. Inténtalo de nuevo.
         </p>
       )}
