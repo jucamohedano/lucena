@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { products } from "@/data/products";
+import { ESTUCHE_PRICE_CENTS, ESTUCHE_SIZE, products } from "@/data/products";
 import {
   MAX_QUANTITY,
+  buildEstucheSessionParams,
   buildSessionParams,
   parseCheckoutRequest,
+  parseEstucheRequest,
 } from "@/lib/checkout";
 
 const valid = { slug: products[0].slug, quantity: 2 };
@@ -57,6 +59,83 @@ describe("buildSessionParams", () => {
           unit_amount: product.priceCents,
         },
         quantity: 3,
+      },
+    ]);
+    expect(params.success_url).toBe("http://localhost:3000/gracias");
+    expect(params.cancel_url).toBe("http://localhost:3000/cancelado");
+  });
+});
+
+describe("parseEstucheRequest", () => {
+  const slugA = products[0].slug;
+  const slugB = products[1].slug;
+
+  it("accepts a valid mix summing to the estuche size", () => {
+    const result = parseEstucheRequest({ estuche: { [slugA]: 4, [slugB]: 8 } });
+    expect(result).toEqual({
+      ok: true,
+      selections: [
+        { product: products[0], count: 4 },
+        { product: products[1], count: 8 },
+      ],
+    });
+  });
+
+  it("accepts a single-variety estuche", () => {
+    expect(parseEstucheRequest({ estuche: { [slugA]: ESTUCHE_SIZE } }).ok).toBe(true);
+  });
+
+  it.each([null, "x", 42, [], { estuche: null }, { estuche: [] }, { estuche: "x" }])(
+    "rejects malformed body %p",
+    (body) => {
+      expect(parseEstucheRequest(body).ok).toBe(false);
+    },
+  );
+
+  it("rejects an unknown slug", () => {
+    const result = parseEstucheRequest({ estuche: { "no-existe": 12 } });
+    expect(result).toEqual({ ok: false, error: "Estuche no válido" });
+  });
+
+  it.each([0, -1, 1.5, "4", NaN])("rejects invalid count %p", (count) => {
+    const result = parseEstucheRequest({ estuche: { [slugA]: count } });
+    expect(result).toEqual({ ok: false, error: "Estuche no válido" });
+  });
+
+  it.each([11, 13, 1])("rejects totals of %p (must be exactly 12)", (n) => {
+    const result = parseEstucheRequest({ estuche: { [slugA]: n } });
+    expect(result).toEqual({ ok: false, error: "Estuche no válido" });
+  });
+
+  it("rejects an empty estuche", () => {
+    expect(parseEstucheRequest({ estuche: {} })).toEqual({
+      ok: false,
+      error: "Estuche no válido",
+    });
+  });
+});
+
+describe("buildEstucheSessionParams", () => {
+  it("builds one fixed-price line item describing the mix", () => {
+    const selections = [
+      { product: products[4], count: 4 },
+      { product: products[1], count: 8 },
+    ];
+    const params = buildEstucheSessionParams(selections, "http://localhost:3000");
+
+    expect(params.mode).toBe("payment");
+    expect(params.locale).toBe("es");
+    expect(params.line_items).toEqual([
+      {
+        price_data: {
+          currency: "eur",
+          product_data: {
+            name: `Estuche personalizado (${ESTUCHE_SIZE} galletas)`,
+            description: `4× ${products[4].name}, 8× ${products[1].name}`,
+          },
+          unit_amount: ESTUCHE_PRICE_CENTS,
+        },
+        quantity: 1,
       },
     ]);
     expect(params.success_url).toBe("http://localhost:3000/gracias");
