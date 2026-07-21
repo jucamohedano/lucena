@@ -9,7 +9,7 @@ export default function Cancelado() {
       </p>
       <Link
         href="/"
-        className="mt-10 inline-block border border-ink px-8 py-3 text-sm uppercase tracking-widest transition-colors hover:bg-ink hover:text-porcelain"
+        className="mt-10 inline-block border border-ink px-8 py-3 text-sm uppercase tracking-widest transition-colors hover:bg-ink hover:text-porcelain focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
       >
         Volver a la tienda
       </Link>
