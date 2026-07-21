@@ -90,7 +90,8 @@ export default function Home() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/galletas/estuche.svg"
-            alt="Estuche de doce galletas"
+            alt=""
+            aria-hidden="true"
             className="w-full max-w-sm justify-self-center"
           />
         </div>

@@ -11,6 +11,7 @@ export function EstucheBuilder() {
   const full = total >= ESTUCHE_SIZE;
 
   function adjust(slug: string, delta: number) {
+    setStatus((s) => (s === "error" ? "idle" : s));
     setCounts((current) => ({
       ...current,
       [slug]: Math.max(0, (current[slug] ?? 0) + delta),

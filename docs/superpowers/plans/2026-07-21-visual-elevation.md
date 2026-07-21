@@ -104,7 +104,7 @@ Add to each product these fields (exact content):
 | naranja-confitada | `Cítrica y luminosa, confitada a fuego lento.` | `["Naranja confitada", "Ralladura fresca", "Canela suave"]` | `["Naranja de la vega — confitada en casa durante seis horas", "Canela de Ceilán — un susurro, no un grito"]` |
 | limon-y-romero | `Fresca, herbácea, inesperada.` | `["Limón de la huerta", "Romero recién cortado", "Aceite de oliva"]` | `["Limón de la huerta — ralladura del día", "Romero — cortado la misma mañana del horneado"]` |
 | pistacho | `Tostado, cremoso, verde profundo.` | `["Pistacho tostado", "Crema pura", "Flor de sal"]` | `["Pistacho — tostado y molido en el obrador", "Crema de pistacho pura — sin aceites añadidos"]` |
-| vainilla-de-madagascar | `Sencilla en apariencia, inolvidable en el paladar.` | `["Vainilla bourbon", "Mantequilla fresca", "Azúcar moscabado"]` | `["Vaina de vainilla bourbon — infusionada 24 horas en mantequilla", "Mantequilla fresca — de lechería, no de fábrica"]` |
+| vainilla-de-madagascar | `Sencilla en apariencia, inolvidable en el paladar.` | `["Vainilla bourbon", "Mantequilla fresca", "Azúcar mascabado"]` | `["Vaina de vainilla bourbon — infusionada 24 horas en mantequilla", "Mantequilla fresca — de lechería, no de fábrica"]` |
 
 Append at the end of the file:
 
@@ -634,7 +634,8 @@ export default function Home() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/galletas/estuche.svg"
-            alt="Estuche de doce galletas"
+            alt=""
+            aria-hidden="true"
             className="w-full max-w-sm justify-self-center"
           />
         </div>
@@ -797,6 +798,7 @@ export function EstucheBuilder() {
   const full = total >= ESTUCHE_SIZE;
 
   function adjust(slug: string, delta: number) {
+    setStatus((s) => (s === "error" ? "idle" : s));
     setCounts((current) => ({
       ...current,
       [slug]: Math.max(0, (current[slug] ?? 0) + delta),
@@ -922,9 +924,11 @@ export default function EstuchePage() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/galletas/estuche.svg"
-        alt="Estuche de doce galletas"
+        alt=""
+        aria-hidden="true"
         className="mx-auto mt-10 w-full max-w-xs"
       />
+      <h2 className="sr-only">Las recetas</h2>
       <div className="mt-10">
         <EstucheBuilder />
       </div>

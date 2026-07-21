@@ -86,7 +86,7 @@ export const products: Product[] = [
     description:
       "Vaina de vainilla bourbon infusionada en mantequilla fresca. Sencilla en apariencia, inolvidable en el paladar.",
     sensory: "Sencilla en apariencia, inolvidable en el paladar.",
-    notes: ["Vainilla bourbon", "Mantequilla fresca", "Azúcar moscabado"],
+    notes: ["Vainilla bourbon", "Mantequilla fresca", "Azúcar mascabado"],
     ingredients: [
       "Vaina de vainilla bourbon — infusionada 24 horas en mantequilla",
       "Mantequilla fresca — de lechería, no de fábrica",

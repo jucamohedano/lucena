@@ -30,7 +30,7 @@ export function BuyButton({ slug }: { slug: string }) {
           <button
             type="button"
             aria-label="Reducir cantidad"
-            disabled={quantity <= 1}
+            disabled={quantity <= 1 || status === "loading"}
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             className="px-4 py-3 text-lg enabled:hover:bg-line/50 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-caramel"
           >
@@ -42,7 +42,7 @@ export function BuyButton({ slug }: { slug: string }) {
           <button
             type="button"
             aria-label="Aumentar cantidad"
-            disabled={quantity >= MAX_QUANTITY}
+            disabled={quantity >= MAX_QUANTITY || status === "loading"}
             onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
             className="px-4 py-3 text-lg enabled:hover:bg-line/50 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-caramel"
           >
@@ -53,7 +53,7 @@ export function BuyButton({ slug }: { slug: string }) {
           type="button"
           onClick={handleBuy}
           disabled={status === "loading"}
-          className="flex-1 border border-ink bg-ink px-8 py-3 text-sm uppercase tracking-widest text-porcelain transition-colors hover:bg-caramel hover:border-caramel disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel sm:flex-none"
+          className="flex-1 border border-ink bg-ink px-8 py-3 text-sm uppercase tracking-widest text-porcelain transition-colors enabled:hover:border-laurel enabled:hover:bg-laurel disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel sm:flex-none"
         >
           {status === "loading" ? "Un momento…" : "Comprar"}
         </button>

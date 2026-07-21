@@ -23,9 +23,11 @@ export default function EstuchePage() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/galletas/estuche.svg"
-        alt="Estuche de doce galletas"
+        alt=""
+        aria-hidden="true"
         className="mx-auto mt-10 w-full max-w-xs"
       />
+      <h2 className="sr-only">Las recetas</h2>
       <div className="mt-10">
         <EstucheBuilder />
       </div>
