@@ -1,0 +1,68 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { products } from "@/data/products";
+
+const createSession = vi.fn();
+
+vi.mock("stripe", () => ({
+  default: class MockStripe {
+    checkout = { sessions: { create: createSession } };
+  },
+}));
+
+import { POST } from "@/app/api/checkout/route";
+
+function request(body: unknown): Request {
+  return new Request("http://localhost:3000/api/checkout", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      origin: "http://localhost:3000",
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+describe("POST /api/checkout", () => {
+  beforeEach(() => {
+    createSession.mockReset();
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_dummy");
+  });
+
+  it("returns the session URL for a valid request", async () => {
+    createSession.mockResolvedValue({ url: "https://checkout.stripe.com/c/test" });
+
+    const res = await POST(request({ slug: products[0].slug, quantity: 2 }));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ url: "https://checkout.stripe.com/c/test" });
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: "payment",
+        success_url: "http://localhost:3000/gracias",
+      }),
+    );
+  });
+
+  it("returns 400 for an unknown product", async () => {
+    const res = await POST(request({ slug: "no-existe", quantity: 1 }));
+    expect(res.status).toBe(400);
+    expect(createSession).not.toHaveBeenCalled();
+  });
+
+  it("returns 400 for a body that is not JSON", async () => {
+    const res = await POST(
+      new Request("http://localhost:3000/api/checkout", {
+        method: "POST",
+        body: "not json",
+      }),
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it("returns 500 when Stripe fails", async () => {
+    createSession.mockRejectedValue(new Error("stripe down"));
+    const res = await POST(request({ slug: products[0].slug, quantity: 1 }));
+    expect(res.status).toBe(500);
+    expect((await res.json()).error).toBeTruthy();
+  });
+});
