@@ -82,7 +82,7 @@ export default function Home() {
             </p>
             <Link
               href="/estuche"
-              className="mt-8 inline-block border border-porcelain px-8 py-3 text-sm uppercase tracking-widest transition-colors hover:bg-porcelain hover:text-laurel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+              className="mt-8 inline-block border border-porcelain px-8 py-3 text-sm uppercase tracking-widest transition-colors hover:bg-porcelain hover:text-laurel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-porcelain"
             >
               Crea tu estuche
             </Link>

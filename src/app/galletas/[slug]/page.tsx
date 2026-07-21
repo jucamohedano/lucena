@@ -44,10 +44,10 @@ export default async function ProductPage({
           {formatPriceEUR(product.priceCents)}
         </p>
         <BuyButton slug={product.slug} />
-        <dl className="mt-10 grid grid-cols-3 gap-4 border-y border-line py-6">
+        <dl className="mt-10 grid grid-cols-1 gap-4 border-y border-line py-6 sm:grid-cols-3">
           {FICHA.map((f) => (
             <div key={f.label}>
-              <dt className="text-xs uppercase tracking-widest text-ink/50">
+              <dt className="text-xs uppercase tracking-widest text-ink/70">
                 {f.label}
               </dt>
               <dd className="mt-1 text-sm">{f.value}</dd>
@@ -65,7 +65,7 @@ export default async function ProductPage({
             </li>
           ))}
         </ul>
-        <p className="mt-8 text-xs text-ink/40">
+        <p className="mt-8 text-xs text-ink/70">
           Pago seguro gestionado por Stripe. Prototipo en modo de pruebas: no
           se realizará ningún cargo real.
         </p>

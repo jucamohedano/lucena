@@ -56,19 +56,19 @@ export function EstucheBuilder() {
                 <button
                   type="button"
                   aria-label={`Quitar una de ${product.name}`}
-                  disabled={count <= 0}
+                  disabled={count <= 0 || status === "loading"}
                   onClick={() => adjust(product.slug, -1)}
                   className="px-4 py-2 text-lg disabled:opacity-40 enabled:hover:bg-line/50 focus-visible:outline-2 focus-visible:outline-caramel"
                 >
                   −
                 </button>
-                <span aria-live="polite" className="w-8 text-center tabular-nums">
+                <span className="w-8 text-center tabular-nums">
                   {count}
                 </span>
                 <button
                   type="button"
                   aria-label={`Añadir una de ${product.name}`}
-                  disabled={full}
+                  disabled={full || status === "loading"}
                   onClick={() => adjust(product.slug, 1)}
                   className="px-4 py-2 text-lg disabled:opacity-40 enabled:hover:bg-line/50 focus-visible:outline-2 focus-visible:outline-caramel"
                 >
