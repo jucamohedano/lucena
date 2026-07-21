@@ -36,12 +36,20 @@ export default function RootLayout({
             >
               Lucena
             </Link>
-            <Link
-              href="/#coleccion"
-              className="text-sm text-ink/70 transition-colors hover:text-caramel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
-            >
-              La colección
-            </Link>
+            <nav className="flex items-center gap-6">
+              <Link
+                href="/estuche"
+                className="text-sm text-ink/70 transition-colors hover:text-caramel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+              >
+                Crea tu estuche
+              </Link>
+              <Link
+                href="/#coleccion"
+                className="text-sm text-ink/70 transition-colors hover:text-caramel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+              >
+                La colección
+              </Link>
+            </nav>
           </div>
         </header>
         <main>{children}</main>
