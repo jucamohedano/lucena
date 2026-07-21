@@ -1,10 +1,16 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "Lucena — Galletas artesanas hechas a mano";
 
-export default function OgImage() {
+export default async function OgImage() {
+  const prata = await readFile(
+    join(process.cwd(), "src", "assets", "prata-regular.ttf"),
+  );
+
   return new ImageResponse(
     (
       <div
@@ -22,7 +28,7 @@ export default function OgImage() {
         <div style={{ fontSize: 40, letterSpacing: 12, color: "#96682e" }}>
           OBRADOR ARTESANO
         </div>
-        <div style={{ marginTop: 16, fontSize: 140, fontFamily: "serif" }}>
+        <div style={{ marginTop: 16, fontSize: 140, fontFamily: "Prata" }}>
           Lucena
         </div>
         <div style={{ marginTop: 24, width: 140, height: 6, backgroundColor: "#42503c" }} />
@@ -31,6 +37,9 @@ export default function OgImage() {
         </div>
       </div>
     ),
-    { ...size },
+    {
+      ...size,
+      fonts: [{ name: "Prata", data: prata, style: "normal", weight: 400 }],
+    },
   );
 }
