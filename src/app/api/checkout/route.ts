@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { buildSessionParams, parseCheckoutRequest } from "@/lib/checkout";
+import { buildEstucheSessionParams, buildSessionParams, parseCheckoutRequest, parseEstucheRequest } from "@/lib/checkout";
 
 const CHECKOUT_FAILED_ERROR =
   "No se ha podido iniciar el pago. Inténtalo de nuevo.";
@@ -12,9 +12,26 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ error: "Petición no válida" }, { status: 400 });
   }
 
-  const parsed = parseCheckoutRequest(body);
-  if (!parsed.ok) {
-    return Response.json({ error: parsed.error }, { status: 400 });
+  const origin = req.headers.get("origin") ?? "http://localhost:3000";
+
+  let sessionParams;
+  if (
+    typeof body === "object" &&
+    body !== null &&
+    !Array.isArray(body) &&
+    "estuche" in body
+  ) {
+    const parsed = parseEstucheRequest(body);
+    if (!parsed.ok) {
+      return Response.json({ error: parsed.error }, { status: 400 });
+    }
+    sessionParams = buildEstucheSessionParams(parsed.selections, origin);
+  } else {
+    const parsed = parseCheckoutRequest(body);
+    if (!parsed.ok) {
+      return Response.json({ error: parsed.error }, { status: 400 });
+    }
+    sessionParams = buildSessionParams(parsed.product, parsed.quantity, origin);
   }
 
   const key = process.env.STRIPE_SECRET_KEY;
@@ -23,13 +40,9 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ error: CHECKOUT_FAILED_ERROR }, { status: 500 });
   }
 
-  const origin = req.headers.get("origin") ?? "http://localhost:3000";
-
   try {
     const stripe = new Stripe(key);
-    const session = await stripe.checkout.sessions.create(
-      buildSessionParams(parsed.product, parsed.quantity, origin),
-    );
+    const session = await stripe.checkout.sessions.create(sessionParams);
     return Response.json({ url: session.url });
   } catch (error) {
     console.error("Stripe checkout session creation failed", error);

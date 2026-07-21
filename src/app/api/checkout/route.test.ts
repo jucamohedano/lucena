@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { products } from "@/data/products";
+import { ESTUCHE_PRICE_CENTS, products } from "@/data/products";
 
 const createSession = vi.fn();
 
@@ -77,5 +77,30 @@ describe("POST /api/checkout", () => {
     expect(createSession).not.toHaveBeenCalled();
     expect(errorSpy).toHaveBeenCalled();
     errorSpy.mockRestore();
+  });
+
+  it("returns the session URL for a valid estuche", async () => {
+    createSession.mockResolvedValue({ url: "https://checkout.stripe.com/c/estuche" });
+
+    const res = await POST(request({ estuche: { [products[0].slug]: 12 } }));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ url: "https://checkout.stripe.com/c/estuche" });
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        line_items: [
+          expect.objectContaining({
+            price_data: expect.objectContaining({ unit_amount: ESTUCHE_PRICE_CENTS }),
+            quantity: 1,
+          }),
+        ],
+      }),
+    );
+  });
+
+  it("returns 400 for an estuche that does not sum to 12", async () => {
+    const res = await POST(request({ estuche: { [products[0].slug]: 5 } }));
+    expect(res.status).toBe(400);
+    expect(createSession).not.toHaveBeenCalled();
   });
 });
