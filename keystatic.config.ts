@@ -25,7 +25,11 @@ export default config({
       schema: {
         nombre: fields.slug({ name: { label: "Nombre" } }),
         categoria: fields.relationship({ label: "Categoría", collection: "categorias", validation: { isRequired: true } }),
-        descripcion: fields.text({ label: "Descripción", multiline: true }),
+        descripcion: fields.text({
+          label: "Descripción",
+          multiline: true,
+          validation: { length: { min: 1 } },
+        }),
         sensorial: fields.text({
           label: "Frase sensorial",
           validation: { length: { min: 1 } },
