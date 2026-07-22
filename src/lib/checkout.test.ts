@@ -37,6 +37,8 @@ const catalog: CatalogProduct[] = [
 
 const valid = { slug: catalog[0].slug, quantity: 2 };
 
+const ENVIO = { envioCents: 495, gratisDesdeCents: 4000 };
+
 describe("parseCheckoutRequest", () => {
   it("accepts a valid request", () => {
     const result = parseCheckoutRequest(valid, catalog);
@@ -74,7 +76,7 @@ describe("parseCheckoutRequest", () => {
 describe("buildSessionParams", () => {
   it("builds a Stripe Checkout session in EUR with server-side price", () => {
     const product = catalog[0];
-    const params = buildSessionParams(product, 3, "http://localhost:3000");
+    const params = buildSessionParams(product, 3, "http://localhost:3000", ENVIO);
 
     expect(params.mode).toBe("payment");
     expect(params.locale).toBe("es");
@@ -90,6 +92,55 @@ describe("buildSessionParams", () => {
     ]);
     expect(params.success_url).toBe("http://localhost:3000/gracias");
     expect(params.cancel_url).toBe("http://localhost:3000/cancelado");
+  });
+
+  it("charges envío when the goods total is below the free-shipping threshold", () => {
+    const product = catalog[0]; // 1400 cents
+    const params = buildSessionParams(product, 1, "http://localhost:3000", ENVIO); // 1400 < 4000
+    expect(params.shipping_options[0].shipping_rate_data.display_name).toBe(
+      "Envío a domicilio",
+    );
+    expect(params.shipping_options[0].shipping_rate_data.fixed_amount).toEqual({
+      amount: ENVIO.envioCents,
+      currency: "eur",
+    });
+  });
+
+  it("waives envío when the goods total meets the free-shipping threshold", () => {
+    const product = catalog[0]; // 1400 cents
+    const params = buildSessionParams(product, 3, "http://localhost:3000", ENVIO); // 4200 >= 4000
+    expect(params.shipping_options[0].shipping_rate_data.fixed_amount.amount).toBe(0);
+  });
+
+  it("waives envío exactly at the free-shipping threshold", () => {
+    const product = catalog[0]; // 1400 cents
+    const envioAtBoundary = { envioCents: 495, gratisDesdeCents: 2800 };
+    const params = buildSessionParams(
+      product,
+      2,
+      "http://localhost:3000",
+      envioAtBoundary,
+    ); // 2800 === 2800
+    expect(params.shipping_options[0].shipping_rate_data.fixed_amount.amount).toBe(0);
+  });
+
+  it("always offers free pickup at the workshop", () => {
+    const product = catalog[0];
+    const params = buildSessionParams(product, 1, "http://localhost:3000", ENVIO);
+    expect(params.shipping_options[1].shipping_rate_data.display_name).toBe(
+      "Recogida en el obrador",
+    );
+    expect(params.shipping_options[1].shipping_rate_data.fixed_amount).toEqual({
+      amount: 0,
+      currency: "eur",
+    });
+  });
+
+  it("collects a Spain-only shipping address and a phone number", () => {
+    const product = catalog[0];
+    const params = buildSessionParams(product, 1, "http://localhost:3000", ENVIO);
+    expect(params.shipping_address_collection).toEqual({ allowed_countries: ["ES"] });
+    expect(params.phone_number_collection).toEqual({ enabled: true });
   });
 });
 
@@ -165,6 +216,7 @@ describe("buildEstucheSessionParams", () => {
       selections,
       "http://localhost:3000",
       ESTUCHE_PRICE_CENTS,
+      ENVIO,
     );
 
     expect(params.mode).toBe("payment");
@@ -184,6 +236,52 @@ describe("buildEstucheSessionParams", () => {
     ]);
     expect(params.success_url).toBe("http://localhost:3000/gracias");
     expect(params.cancel_url).toBe("http://localhost:3000/cancelado");
+  });
+
+  it("charges envío when the estuche price is below the free-shipping threshold", () => {
+    const selections = [{ product: catalog[0], count: ESTUCHE_SIZE }];
+    // ESTUCHE_PRICE_CENTS (1750) < ENVIO.gratisDesdeCents (4000)
+    const params = buildEstucheSessionParams(
+      selections,
+      "http://localhost:3000",
+      ESTUCHE_PRICE_CENTS,
+      ENVIO,
+    );
+    expect(params.shipping_options[0].shipping_rate_data.fixed_amount).toEqual({
+      amount: ENVIO.envioCents,
+      currency: "eur",
+    });
+  });
+
+  it("waives envío when the estuche price meets the free-shipping threshold", () => {
+    const selections = [{ product: catalog[0], count: ESTUCHE_SIZE }];
+    const envioAtBoundary = { envioCents: 495, gratisDesdeCents: ESTUCHE_PRICE_CENTS };
+    const params = buildEstucheSessionParams(
+      selections,
+      "http://localhost:3000",
+      ESTUCHE_PRICE_CENTS,
+      envioAtBoundary,
+    );
+    expect(params.shipping_options[0].shipping_rate_data.fixed_amount.amount).toBe(0);
+  });
+
+  it("always offers free pickup and collects a Spain-only address plus phone", () => {
+    const selections = [{ product: catalog[0], count: ESTUCHE_SIZE }];
+    const params = buildEstucheSessionParams(
+      selections,
+      "http://localhost:3000",
+      ESTUCHE_PRICE_CENTS,
+      ENVIO,
+    );
+    expect(params.shipping_options[1].shipping_rate_data.display_name).toBe(
+      "Recogida en el obrador",
+    );
+    expect(params.shipping_options[1].shipping_rate_data.fixed_amount).toEqual({
+      amount: 0,
+      currency: "eur",
+    });
+    expect(params.shipping_address_collection).toEqual({ allowed_countries: ["ES"] });
+    expect(params.phone_number_collection).toEqual({ enabled: true });
   });
 });
 
@@ -261,12 +359,104 @@ describe("buildLinesSessionParams", () => {
     );
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
-      const params = buildLinesSessionParams(parsed.lineItems, "http://localhost:3000");
+      const params = buildLinesSessionParams(
+        parsed.lineItems,
+        "http://localhost:3000",
+        ENVIO,
+      );
       expect(params.mode).toBe("payment");
       expect(params.locale).toBe("es");
       expect(params.line_items).toHaveLength(2);
       expect(params.success_url).toBe("http://localhost:3000/gracias");
       expect(params.cancel_url).toBe("http://localhost:3000/cancelado");
+    }
+  });
+
+  it("charges envío when the summed goods total is below the free-shipping threshold", () => {
+    // single line, priceCents 1400 * 1 = 1400 < 4000
+    const parsed = parseLinesRequest(
+      { lines: [{ kind: "producto", slug: catalog[0].slug, quantity: 1 }] },
+      catalog,
+      ESTUCHE_PRICE_CENTS,
+    );
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      const params = buildLinesSessionParams(
+        parsed.lineItems,
+        "http://localhost:3000",
+        ENVIO,
+      );
+      expect(params.shipping_options[0].shipping_rate_data.fixed_amount).toEqual({
+        amount: ENVIO.envioCents,
+        currency: "eur",
+      });
+    }
+  });
+
+  it("waives envío when the summed goods total meets the free-shipping threshold", () => {
+    // two lines: 1400*2 + ESTUCHE_PRICE_CENTS(1750) = 4550 >= 4000
+    const parsed = parseLinesRequest(
+      {
+        lines: [
+          { kind: "producto", slug: catalog[0].slug, quantity: 2 },
+          { kind: "estuche", mix: { [catalog[1].slug]: 12 } },
+        ],
+      },
+      catalog,
+      ESTUCHE_PRICE_CENTS,
+    );
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      const params = buildLinesSessionParams(
+        parsed.lineItems,
+        "http://localhost:3000",
+        ENVIO,
+      );
+      expect(params.shipping_options[0].shipping_rate_data.fixed_amount.amount).toBe(0);
+    }
+  });
+
+  it("waives envío exactly at the summed free-shipping threshold", () => {
+    // 1400 * 2 = 2800 === threshold
+    const parsed = parseLinesRequest(
+      { lines: [{ kind: "producto", slug: catalog[0].slug, quantity: 2 }] },
+      catalog,
+      ESTUCHE_PRICE_CENTS,
+    );
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      const envioAtBoundary = { envioCents: 495, gratisDesdeCents: 2800 };
+      const params = buildLinesSessionParams(
+        parsed.lineItems,
+        "http://localhost:3000",
+        envioAtBoundary,
+      );
+      expect(params.shipping_options[0].shipping_rate_data.fixed_amount.amount).toBe(0);
+    }
+  });
+
+  it("always offers free pickup and collects a Spain-only address plus phone", () => {
+    const parsed = parseLinesRequest(
+      { lines: [{ kind: "producto", slug: catalog[0].slug, quantity: 1 }] },
+      catalog,
+      ESTUCHE_PRICE_CENTS,
+    );
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      const params = buildLinesSessionParams(
+        parsed.lineItems,
+        "http://localhost:3000",
+        ENVIO,
+      );
+      expect(params.shipping_options[1].shipping_rate_data.display_name).toBe(
+        "Recogida en el obrador",
+      );
+      expect(params.shipping_options[1].shipping_rate_data.fixed_amount).toEqual({
+        amount: 0,
+        currency: "eur",
+      });
+      expect(params.shipping_address_collection).toEqual({ allowed_countries: ["ES"] });
+      expect(params.phone_number_collection).toEqual({ enabled: true });
     }
   });
 });

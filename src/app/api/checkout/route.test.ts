@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getEstucheContenido, getProductos } from "@/lib/content";
+import { getAjustes, getEstucheContenido, getProductos } from "@/lib/content";
 
 const createSession = vi.fn();
 
@@ -40,6 +40,60 @@ describe("POST /api/checkout", () => {
       expect.objectContaining({
         mode: "payment",
         success_url: "http://localhost:3000/gracias",
+      }),
+    );
+  });
+
+  it("threads envío settings from getAjustes() into the shipping options", async () => {
+    createSession.mockResolvedValue({ url: "https://checkout.stripe.com/c/test" });
+    const [productos, ajustes] = await Promise.all([getProductos(), getAjustes()]);
+
+    // quantity 2 keeps the goods total below the real gratisDesdeCents
+    // threshold, so envío should be charged at the configured envioCents.
+    const res = await POST(request({ slug: productos[0].slug, quantity: 2 }));
+
+    expect(res.status).toBe(200);
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        shipping_address_collection: { allowed_countries: ["ES"] },
+        phone_number_collection: { enabled: true },
+        shipping_options: [
+          expect.objectContaining({
+            shipping_rate_data: expect.objectContaining({
+              display_name: "Envío a domicilio",
+              fixed_amount: { amount: ajustes.envioCents, currency: "eur" },
+            }),
+          }),
+          expect.objectContaining({
+            shipping_rate_data: expect.objectContaining({
+              display_name: "Recogida en el obrador",
+              fixed_amount: { amount: 0, currency: "eur" },
+            }),
+          }),
+        ],
+      }),
+    );
+  });
+
+  it("waives envío once the goods total reaches the free-shipping threshold", async () => {
+    createSession.mockResolvedValue({ url: "https://checkout.stripe.com/c/test" });
+    const [productos, ajustes] = await Promise.all([getProductos(), getAjustes()]);
+    const gratisDesdeCents = ajustes.gratisDesdeCents as number;
+    const quantity = Math.ceil(gratisDesdeCents / productos[0].priceCents);
+
+    const res = await POST(request({ slug: productos[0].slug, quantity }));
+
+    expect(res.status).toBe(200);
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        shipping_options: [
+          expect.objectContaining({
+            shipping_rate_data: expect.objectContaining({
+              fixed_amount: { amount: 0, currency: "eur" },
+            }),
+          }),
+          expect.anything(),
+        ],
       }),
     );
   });
@@ -101,7 +155,14 @@ describe("POST /api/checkout", () => {
             quantity: 1,
           }),
         ],
+        shipping_address_collection: { allowed_countries: ["ES"] },
+        phone_number_collection: { enabled: true },
       }),
+    );
+    const params = createSession.mock.calls[0][0];
+    expect(params.shipping_options).toHaveLength(2);
+    expect(params.shipping_options[1].shipping_rate_data.display_name).toBe(
+      "Recogida en el obrador",
     );
   });
 
@@ -120,8 +181,14 @@ describe("POST /api/checkout", () => {
     );
     expect(res.status).toBe(200);
     expect(createSession).toHaveBeenCalledWith(
-      expect.objectContaining({ line_items: [expect.objectContaining({ quantity: 2 })] }),
+      expect.objectContaining({
+        line_items: [expect.objectContaining({ quantity: 2 })],
+        shipping_address_collection: { allowed_countries: ["ES"] },
+        phone_number_collection: { enabled: true },
+      }),
     );
+    const params = createSession.mock.calls[0][0];
+    expect(params.shipping_options).toHaveLength(2);
   });
 
   it("returns 400 for an empty lines body", async () => {

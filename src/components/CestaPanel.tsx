@@ -151,12 +151,13 @@ export function CestaPanel() {
         </div>
 
         <div className="border-t border-line px-6 py-5">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-1 flex items-center justify-between">
             <span className="text-sm text-ink/60">Total</span>
             <span className="font-display text-xl" aria-live="polite">
               {formatPriceEUR(totalCents(cesta, catalog, estuchePriceCents))}
             </span>
           </div>
+          <p className="mb-4 text-right text-xs text-ink/70">IVA incluido</p>
           <button
             type="button"
             onClick={handleCheckout}

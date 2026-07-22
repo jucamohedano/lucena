@@ -86,14 +86,17 @@ export function EstucheBuilder({
             {full ? "Estuche completo" : "galletas elegidas"}
           </span>
         </p>
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={total !== ESTUCHE_SIZE}
-          className="border border-ink bg-ink px-8 py-3 text-sm uppercase tracking-widest text-porcelain transition-colors enabled:hover:border-burdeos enabled:hover:bg-burdeos disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
-        >
-          Añadir el estuche — {formatPriceEUR(precioCents)}
-        </button>
+        <div className="text-right">
+          <button
+            type="button"
+            onClick={handleAdd}
+            disabled={total !== ESTUCHE_SIZE}
+            className="border border-ink bg-ink px-8 py-3 text-sm uppercase tracking-widest text-porcelain transition-colors enabled:hover:border-burdeos enabled:hover:bg-burdeos disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+          >
+            Añadir el estuche — {formatPriceEUR(precioCents)}
+          </button>
+          <p className="mt-2 text-xs text-ink/70">IVA incluido</p>
+        </div>
       </div>
     </div>
   );

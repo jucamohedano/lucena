@@ -12,6 +12,41 @@ export type ParseResult =
   | { ok: true; product: CatalogProduct; quantity: number }
   | { ok: false; error: string };
 
+export type Envio = { envioCents: number; gratisDesdeCents: number };
+
+/**
+ * Shared shipping/pickup fields for every Stripe Checkout Session builder:
+ * a Spain-only address collector, phone number collection, and the two
+ * shipping options (paid home delivery, waived once the goods total meets
+ * the free-shipping threshold, or free pickup at the workshop).
+ */
+function envioSessionParams(goodsTotalCents: number, envio: Envio) {
+  return {
+    shipping_address_collection: { allowed_countries: ["ES" as const] },
+    phone_number_collection: { enabled: true },
+    shipping_options: [
+      {
+        shipping_rate_data: {
+          display_name: "Envío a domicilio",
+          type: "fixed_amount" as const,
+          fixed_amount: {
+            amount:
+              goodsTotalCents >= envio.gratisDesdeCents ? 0 : envio.envioCents,
+            currency: "eur",
+          },
+        },
+      },
+      {
+        shipping_rate_data: {
+          display_name: "Recogida en el obrador",
+          type: "fixed_amount" as const,
+          fixed_amount: { amount: 0, currency: "eur" },
+        },
+      },
+    ],
+  };
+}
+
 export function parseCheckoutRequest(
   body: unknown,
   catalog: CatalogProduct[],
@@ -42,7 +77,9 @@ export function buildSessionParams(
   product: CatalogProduct,
   quantity: number,
   origin: string,
+  envio: Envio,
 ) {
+  const goodsTotal = product.priceCents * quantity;
   return {
     mode: "payment" as const,
     locale: "es" as const,
@@ -61,6 +98,7 @@ export function buildSessionParams(
     ],
     success_url: `${origin}/gracias`,
     cancel_url: `${origin}/cancelado`,
+    ...envioSessionParams(goodsTotal, envio),
   };
 }
 
@@ -105,6 +143,7 @@ export function buildEstucheSessionParams(
   selections: EstucheSelection[],
   origin: string,
   estuchePriceCents: number,
+  envio: Envio,
 ) {
   const mix = selections.map((s) => `${s.count}× ${s.product.name}`).join(", ");
   return {
@@ -125,6 +164,7 @@ export function buildEstucheSessionParams(
     ],
     success_url: `${origin}/gracias`,
     cancel_url: `${origin}/cancelado`,
+    ...envioSessionParams(estuchePriceCents, envio),
   };
 }
 
@@ -182,9 +222,14 @@ export function parseLinesRequest(
     } else if (line.kind === "estuche") {
       const parsed = parseEstucheRequest({ estuche: line.mix }, catalog);
       if (!parsed.ok) return parsed;
+      // Only the line item is used here — shipping is computed once, over
+      // the whole basket, by buildLinesSessionParams. This placeholder
+      // envio is discarded along with the rest of the built session params.
       lineItems.push(
-        buildEstucheSessionParams(parsed.selections, "unused", estuchePriceCents)
-          .line_items[0],
+        buildEstucheSessionParams(parsed.selections, "unused", estuchePriceCents, {
+          envioCents: 0,
+          gratisDesdeCents: 0,
+        }).line_items[0],
       );
     } else {
       return { ok: false, error: "Cesta no válida" };
@@ -193,12 +238,21 @@ export function parseLinesRequest(
   return { ok: true, lineItems };
 }
 
-export function buildLinesSessionParams(lineItems: LineItem[], origin: string) {
+export function buildLinesSessionParams(
+  lineItems: LineItem[],
+  origin: string,
+  envio: Envio,
+) {
+  const goodsTotal = lineItems.reduce(
+    (sum, item) => sum + item.price_data.unit_amount * item.quantity,
+    0,
+  );
   return {
     mode: "payment" as const,
     locale: "es" as const,
     line_items: lineItems,
     success_url: `${origin}/gracias`,
     cancel_url: `${origin}/cancelado`,
+    ...envioSessionParams(goodsTotal, envio),
   };
 }

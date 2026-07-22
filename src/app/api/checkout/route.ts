@@ -8,7 +8,7 @@ import {
   parseLinesRequest,
   type CatalogProduct,
 } from "@/lib/checkout";
-import { getEstucheContenido, getProductos } from "@/lib/content";
+import { getAjustes, getEstucheContenido, getProductos } from "@/lib/content";
 
 const CHECKOUT_FAILED_ERROR =
   "No se ha podido iniciar el pago. Inténtalo de nuevo.";
@@ -23,9 +23,10 @@ export async function POST(req: Request): Promise<Response> {
 
   const origin = req.headers.get("origin") ?? "http://localhost:3000";
 
-  const [productos, estuche] = await Promise.all([
+  const [productos, estuche, ajustes] = await Promise.all([
     getProductos(),
     getEstucheContenido(),
+    getAjustes(),
   ]);
   const catalog: CatalogProduct[] = productos.map((p) => ({
     slug: p.slug,
@@ -34,6 +35,23 @@ export async function POST(req: Request): Promise<Response> {
     priceCents: p.priceCents,
   }));
   const estuchePriceCents = estuche.precioCents ?? 0;
+
+  // `envioCents`/`gratisDesdeCents` are typed as nullable by the Keystatic
+  // reader (no `isRequired` validation on the integer fields), but a content
+  // integrity test (`content.test.ts`) guarantees both are set and positive
+  // in the actual "ajustes" singleton. Rather than silently substituting a
+  // hardcoded fallback (as `estuche.precioCents ?? 0` above does, which
+  // would make the estuche free if misconfigured), treat a null here as a
+  // genuine misconfiguration and fail loudly with a 500, matching the
+  // explicit-failure style already used below for a missing Stripe key.
+  if (ajustes.envioCents == null || ajustes.gratisDesdeCents == null) {
+    console.error("Ajustes de envío no configurados (envioCents/gratisDesdeCents)");
+    return Response.json({ error: CHECKOUT_FAILED_ERROR }, { status: 500 });
+  }
+  const envio = {
+    envioCents: ajustes.envioCents,
+    gratisDesdeCents: ajustes.gratisDesdeCents,
+  };
 
   let sessionParams;
   if (
@@ -46,7 +64,7 @@ export async function POST(req: Request): Promise<Response> {
     if (!parsed.ok) {
       return Response.json({ error: parsed.error }, { status: 400 });
     }
-    sessionParams = buildLinesSessionParams(parsed.lineItems, origin);
+    sessionParams = buildLinesSessionParams(parsed.lineItems, origin, envio);
   } else if (
     typeof body === "object" &&
     body !== null &&
@@ -61,13 +79,14 @@ export async function POST(req: Request): Promise<Response> {
       parsed.selections,
       origin,
       estuchePriceCents,
+      envio,
     );
   } else {
     const parsed = parseCheckoutRequest(body, catalog);
     if (!parsed.ok) {
       return Response.json({ error: parsed.error }, { status: 400 });
     }
-    sessionParams = buildSessionParams(parsed.product, parsed.quantity, origin);
+    sessionParams = buildSessionParams(parsed.product, parsed.quantity, origin, envio);
   }
 
   const key = process.env.STRIPE_SECRET_KEY;

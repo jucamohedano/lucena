@@ -122,6 +122,7 @@ export function CestaPage() {
               {formatPriceEUR(totalCents(cesta, catalog, estuchePriceCents))}
             </span>
           </div>
+          <p className="text-right text-xs text-ink/70">IVA incluido</p>
 
           <button
             type="button"
