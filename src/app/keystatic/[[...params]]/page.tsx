@@ -1,12 +1,7 @@
-import { notFound } from "next/navigation";
 import { KeystaticApp } from "./keystatic-app";
 
-// Local-mode admin is dev-only; remove this guard when GitHub mode lands.
-// The guard lives in the page (not the layout) because notFound() is not
-// supported from a layout's own render.
+// GitHub mode: editors sign in with GitHub through the Keystatic app, so
+// the admin page is safe to serve in production.
 export default function KeystaticPage() {
-  if (process.env.NODE_ENV !== "development") {
-    notFound();
-  }
   return <KeystaticApp />;
 }
