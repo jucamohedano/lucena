@@ -26,7 +26,10 @@ export default config({
         nombre: fields.slug({ name: { label: "Nombre" } }),
         categoria: fields.relationship({ label: "Categoría", collection: "categorias", validation: { isRequired: true } }),
         descripcion: fields.text({ label: "Descripción", multiline: true }),
-        sensorial: fields.text({ label: "Frase sensorial" }),
+        sensorial: fields.text({
+          label: "Frase sensorial",
+          validation: { length: { min: 1 } },
+        }),
         notas: fields.array(fields.text({ label: "Nota" }), {
           label: "Notas de cata (exactamente 3)",
           itemLabel: (props) => props.value,
@@ -38,7 +41,12 @@ export default config({
           validation: { length: { min: 2, max: 3 } },
         }),
         precioCents: fields.integer({ label: "Precio (céntimos, IVA incluido)", validation: { min: 1 } }),
-        imagen: fields.image({ label: "Imagen", directory: "public/images/productos", publicPath: "/images/productos/" }),
+        imagen: fields.image({
+          label: "Imagen",
+          directory: "public/images/productos",
+          publicPath: "/images/productos/",
+          validation: { isRequired: true },
+        }),
         disponible: fields.checkbox({ label: "Disponible", defaultValue: true }),
         formato: fields.text({ label: "Formato (texto sobre el nombre)", defaultValue: "Caja de doce galletas" }),
       },

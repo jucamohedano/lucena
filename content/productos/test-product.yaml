@@ -11,3 +11,5 @@ ingredientes:
 precioCents: 190
 disponible: true
 formato: Caja de doce galletas
+sensorial: Producto de prueba del panel de edición.
+imagen: test-product.svg
