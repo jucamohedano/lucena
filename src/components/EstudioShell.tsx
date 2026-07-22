@@ -9,19 +9,32 @@ export function EstudioShell({ opciones }: { opciones: Opcion[] }) {
   const [auto, setAuto] = useState(true);
   const previewRef = useRef<HTMLIFrameElement>(null);
 
+  const autoRef = useRef(auto);
+  useEffect(() => {
+    autoRef.current = auto;
+  }, [auto]);
+
+  const [conexion, setConexion] = useState<
+    "conectando" | "conectado" | "reconectando"
+  >("conectando");
+
   function refrescar() {
-    previewRef.current?.contentWindow?.location.reload();
+    if (document.hidden) return;
+    previewRef.current?.contentWindow?.postMessage(
+      { type: "estudio:refresh" },
+      window.location.origin,
+    );
   }
 
   useEffect(() => {
-    if (!auto) return;
-    const id = setInterval(() => {
-      // Don't reload a preview nobody is looking at.
-      if (document.hidden) return;
-      refrescar();
-    }, 2000);
-    return () => clearInterval(id);
-  }, [auto]);
+    const source = new EventSource("/api/estudio/eventos");
+    source.onopen = () => setConexion("conectado");
+    source.onerror = () => setConexion("reconectando");
+    source.onmessage = () => {
+      if (autoRef.current) refrescar();
+    };
+    return () => source.close();
+  }, []);
 
   return (
     <div className="flex h-screen">
@@ -29,7 +42,10 @@ export function EstudioShell({ opciones }: { opciones: Opcion[] }) {
         <iframe src="/keystatic" title="Edición" className="h-full w-full" />
       </section>
       <section className="flex h-full w-1/2 flex-col" aria-label="Vista previa">
-        <div className="flex items-center gap-3 border-b border-line bg-white px-4 py-2">
+        <div
+          className="flex items-center gap-3 border-b border-line bg-white px-4 py-2"
+          title={`Conexión: ${conexion}`}
+        >
           <span className="font-display text-sm">Vista previa</span>
           <label className="sr-only" htmlFor="estudio-pagina">
             Página

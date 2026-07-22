@@ -1,6 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Prata, Work_Sans } from "next/font/google";
+import { EstudioBridge } from "@/components/EstudioBridge";
 import "./globals.css";
 
 const prata = Prata({
@@ -42,6 +43,7 @@ export default function RootLayout({
     <html lang="es" className={`${prata.variable} ${workSans.variable}`}>
       <body className="bg-porcelain font-body text-ink antialiased">
         {children}
+        {process.env.NODE_ENV === "development" ? <EstudioBridge /> : null}
         <Analytics />
       </body>
     </html>
