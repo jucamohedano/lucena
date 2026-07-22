@@ -94,7 +94,7 @@ export function CestaPanel() {
         <div className="min-w-0">
           <p className="text-sm">Estuche personalizado</p>
           <p className="truncate text-sm text-ink/60">
-            {estucheMixLabel(line.mix)}
+            {estucheMixLabel(line.mix, catalog)}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-3">

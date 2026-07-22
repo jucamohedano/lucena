@@ -1,7 +1,10 @@
 import Link from "next/link";
 import ClearCestaOnMount from "@/components/ClearCestaOnMount";
+import { getResultado } from "@/lib/content";
 
-export default function Gracias() {
+export default async function Gracias() {
+  const resultado = await getResultado();
+
   return (
     <>
       <ClearCestaOnMount />
@@ -9,10 +12,9 @@ export default function Gracias() {
         <p className="text-sm uppercase tracking-[0.25em] text-caramel">
           Pedido recibido
         </p>
-        <h1 className="mt-6 font-display text-4xl">Gracias.</h1>
+        <h1 className="mt-6 font-display text-4xl">{resultado.graciasTitulo}</h1>
         <p className="mt-6 leading-relaxed text-ink/70">
-          Tu pedido ya está en el obrador. Recibirás un correo de confirmación
-          de Stripe con los detalles.
+          {resultado.graciasTexto}
         </p>
         <Link
           href="/"

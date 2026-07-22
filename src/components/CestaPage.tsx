@@ -72,7 +72,9 @@ export function CestaPage() {
       <li key={index} className="flex items-center justify-between gap-4 py-6">
         <div className="min-w-0">
           <p className="font-display text-lg">Estuche personalizado</p>
-          <p className="mt-1 text-sm text-ink/60">{estucheMixLabel(line.mix)}</p>
+          <p className="mt-1 text-sm text-ink/60">
+            {estucheMixLabel(line.mix, catalog)}
+          </p>
         </div>
         <div className="flex shrink-0 items-center gap-4">
           <p className="text-sm text-ink/60">

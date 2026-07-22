@@ -38,3 +38,64 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Minimal typography for Keystatic's DocumentRenderer output (páginas
+   content), which renders bare semantic HTML with no classes attached. */
+.content-document > *:first-child {
+  margin-top: 0;
+}
+
+.content-document h1,
+.content-document h2,
+.content-document h3,
+.content-document h4,
+.content-document h5,
+.content-document h6 {
+  font-family: var(--font-display);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.content-document p {
+  margin-top: 1rem;
+  line-height: 1.75;
+  color: var(--color-ink);
+  opacity: 0.7;
+}
+
+.content-document ul,
+.content-document ol {
+  margin-top: 1rem;
+  padding-left: 1.5rem;
+}
+
+.content-document ul {
+  list-style-type: disc;
+}
+
+.content-document ol {
+  list-style-type: decimal;
+}
+
+.content-document li {
+  margin-top: 0.5rem;
+}
+
+.content-document a {
+  color: var(--color-caramel);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.content-document blockquote {
+  margin-top: 1.5rem;
+  border-left: 2px solid var(--color-burdeos);
+  padding-left: 1rem;
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+.content-document img {
+  margin-top: 1.5rem;
+  max-width: 100%;
+}

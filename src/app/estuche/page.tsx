@@ -22,13 +22,8 @@ export default async function EstuchePage() {
       <p className="text-sm uppercase tracking-[0.25em] text-caramel">
         El estuche
       </p>
-      <h1 className="mt-4 font-display text-4xl sm:text-5xl">
-        Doce galletas, a tu gusto.
-      </h1>
-      <p className="mt-4 max-w-xl text-ink/70">
-        Elige entre las seis recetas hasta completar las doce. Nosotros lo
-        envolvemos como merece.
-      </p>
+      <h1 className="mt-4 font-display text-4xl sm:text-5xl">{estuche.titulo}</h1>
+      <p className="mt-4 max-w-xl text-ink/70">{estuche.intro}</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/galletas/estuche.svg"

@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { getResultado } from "@/lib/content";
 
-export default function Cancelado() {
+export default async function Cancelado() {
+  const resultado = await getResultado();
+
   return (
     <section className="mx-auto max-w-2xl px-6 py-32 text-center">
-      <h1 className="font-display text-4xl">Pago cancelado</h1>
+      <h1 className="font-display text-4xl">{resultado.canceladoTitulo}</h1>
       <p className="mt-6 leading-relaxed text-ink/70">
-        No se ha realizado ningún cargo. Tus galletas te seguirán esperando.
+        {resultado.canceladoTexto}
       </p>
       <Link
         href="/"

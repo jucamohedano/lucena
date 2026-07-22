@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { products } from "@/data/products";
+import type { CatalogProduct } from "@/lib/checkout";
 import type { CestaLine } from "@/lib/cesta";
 
-export function estucheMixLabel(mix: Record<string, number>): string {
+export function estucheMixLabel(
+  mix: Record<string, number>,
+  catalog: CatalogProduct[],
+): string {
   return Object.entries(mix)
     .map(([slug, count]) => {
-      const product = products.find((p) => p.slug === slug);
+      const product = catalog.find((p) => p.slug === slug);
       return product ? `${count}× ${product.name}` : null;
     })
     .filter((label): label is string => label !== null)

@@ -100,12 +100,19 @@ export const getCategorias = cache(async (): Promise<Categoria[]> => {
 
 export const getPaginas = cache(async (): Promise<Pagina[]> => {
   const entries = await reader.collections.paginas.all();
-  return entries.map(({ slug, entry }) => ({
-    slug,
-    titulo: entry.titulo,
-    mostrarEnMenu: entry.mostrarEnMenu,
-    contenido: entry.contenido,
-  }));
+  // `contenido` is a `fields.document()` field: the reader exposes it as a
+  // lazy `() => Promise<DocumentElement[]>` (its content lives in a sibling
+  // `contenido.mdoc` file), so it must be awaited rather than assigned
+  // directly — otherwise callers receive the function itself, not the
+  // parsed document.
+  return Promise.all(
+    entries.map(async ({ slug, entry }) => ({
+      slug,
+      titulo: entry.titulo,
+      mostrarEnMenu: entry.mostrarEnMenu,
+      contenido: await entry.contenido(),
+    })),
+  );
 });
 
 export const getInicio = cache(async () => {
