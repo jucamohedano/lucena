@@ -81,7 +81,7 @@ export default async function RootLayout({
               >
                 {marca}
               </Link>
-              <nav className="flex items-center gap-6">
+              <nav className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2">
                 {navCategorias.map((categoria) => (
                   <Link
                     key={categoria.slug}

@@ -33,6 +33,22 @@ describe("content integrity", () => {
     }
   });
 
+  it("has URL-safe slugs across productos, categorias and paginas", async () => {
+    const [productos, categorias, paginas] = await Promise.all([
+      getProductos(),
+      getCategorias(),
+      getPaginas(),
+    ]);
+    const slugs = [
+      ...productos.map((p) => p.slug),
+      ...categorias.map((c) => c.slug),
+      ...paginas.map((p) => p.slug),
+    ];
+    for (const slug of slugs) {
+      expect(slug).toMatch(/^[a-z0-9-]+$/);
+    }
+  });
+
   it("every producto has exactly 3 notas and 2-3 ingredientes", async () => {
     const productos = await getProductos();
     for (const p of productos) {

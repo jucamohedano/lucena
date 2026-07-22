@@ -81,7 +81,7 @@ describe("cesta logic", () => {
   });
 
   it("sets quantity within 1..MAX_QUANTITY and ignores estuche/bad targets", () => {
-    let c = addProduct(emptyCesta(), slugA, 2);
+    const c = addProduct(emptyCesta(), slugA, 2);
     expect(setQuantity(c, 0, 5).lines[0]).toEqual({
       kind: "producto",
       slug: slugA,

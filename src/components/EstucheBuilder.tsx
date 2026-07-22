@@ -57,7 +57,7 @@ export function EstucheBuilder({
                   aria-label={`Quitar una de ${producto.nombre}`}
                   disabled={count <= 0}
                   onClick={() => adjust(producto.slug, -1)}
-                  className="px-4 py-2 text-lg disabled:opacity-40 enabled:hover:bg-line/50 focus-visible:outline-2 focus-visible:outline-caramel"
+                  className="px-4 py-2 text-lg disabled:opacity-40 enabled:hover:bg-line/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
                 >
                   −
                 </button>
@@ -69,7 +69,7 @@ export function EstucheBuilder({
                   aria-label={`Añadir una de ${producto.nombre}`}
                   disabled={full}
                   onClick={() => adjust(producto.slug, 1)}
-                  className="px-4 py-2 text-lg disabled:opacity-40 enabled:hover:bg-line/50 focus-visible:outline-2 focus-visible:outline-caramel"
+                  className="px-4 py-2 text-lg disabled:opacity-40 enabled:hover:bg-line/50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
                 >
                   +
                 </button>
