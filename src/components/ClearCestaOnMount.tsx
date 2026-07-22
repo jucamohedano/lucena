@@ -8,7 +8,8 @@ export default function ClearCestaOnMount() {
 
   useEffect(() => {
     clearCesta();
-  }, [clearCesta]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run exactly once on mount to clear the basket after checkout; clearCesta identity is not relevant here
+  }, []);
 
   return null;
 }

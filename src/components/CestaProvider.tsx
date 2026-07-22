@@ -2,8 +2,10 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
@@ -56,33 +58,63 @@ export function CestaProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cesta));
   }, [cesta, hydrated]);
 
-  const value: CestaContextValue = {
-    cesta,
-    panelOpen,
-    addProductToCesta(slug, quantity) {
-      setCesta((current) => addProduct(current, slug, quantity));
-      setPanelOpen(true);
-    },
-    addEstucheToCesta(mix) {
-      setCesta((current) => addEstuche(current, mix));
-      setPanelOpen(true);
-    },
-    removeLineAt(index) {
-      setCesta((current) => removeLine(current, index));
-    },
-    setQuantityAt(index, quantity) {
-      setCesta((current) => setQuantity(current, index, quantity));
-    },
-    clearCesta() {
-      setCesta(emptyCesta());
-    },
-    openPanel() {
-      setPanelOpen(true);
-    },
-    closePanel() {
-      setPanelOpen(false);
-    },
-  };
+  // Stable action identities: state setters (setCesta/setPanelOpen) are
+  // guaranteed stable by React, so these callbacks never change identity
+  // across renders — safe for consumers to depend on in effect arrays.
+  const addProductToCesta = useCallback((slug: string, quantity: number) => {
+    setCesta((current) => addProduct(current, slug, quantity));
+    setPanelOpen(true);
+  }, []);
+
+  const addEstucheToCesta = useCallback((mix: Record<string, number>) => {
+    setCesta((current) => addEstuche(current, mix));
+    setPanelOpen(true);
+  }, []);
+
+  const removeLineAt = useCallback((index: number) => {
+    setCesta((current) => removeLine(current, index));
+  }, []);
+
+  const setQuantityAt = useCallback((index: number, quantity: number) => {
+    setCesta((current) => setQuantity(current, index, quantity));
+  }, []);
+
+  const clearCesta = useCallback(() => {
+    setCesta(emptyCesta());
+  }, []);
+
+  const openPanel = useCallback(() => {
+    setPanelOpen(true);
+  }, []);
+
+  const closePanel = useCallback(() => {
+    setPanelOpen(false);
+  }, []);
+
+  const value = useMemo<CestaContextValue>(
+    () => ({
+      cesta,
+      panelOpen,
+      addProductToCesta,
+      addEstucheToCesta,
+      removeLineAt,
+      setQuantityAt,
+      clearCesta,
+      openPanel,
+      closePanel,
+    }),
+    [
+      cesta,
+      panelOpen,
+      addProductToCesta,
+      addEstucheToCesta,
+      removeLineAt,
+      setQuantityAt,
+      clearCesta,
+      openPanel,
+      closePanel,
+    ]
+  );
 
   return (
     <CestaContext.Provider value={value}>{children}</CestaContext.Provider>
