@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
-
-type Opcion = { label: string; path: string };
+import { decidirCambio, seleccionado, type Opcion } from "@/lib/estudio";
 
 // react-resizable-panels' useDefaultLayout defaults its `storage` param to
 // the bare `localStorage` global, which throws during server rendering
@@ -39,6 +38,9 @@ export function EstudioShell({ opciones }: { opciones: Opcion[] }) {
 
   useEffect(() => {
     function onMessage(event: MessageEvent) {
+      // The Keystatic iframe also hosts the bridge and must not drive the
+      // selector — only the preview iframe's pathname updates should land.
+      if (event.source !== previewRef.current?.contentWindow) return;
       if (event.origin !== window.location.origin) return;
       const data = event.data as { type?: string; path?: string } | null;
       if (data?.type === "estudio:pathname" && typeof data.path === "string") {
@@ -49,7 +51,7 @@ export function EstudioShell({ opciones }: { opciones: Opcion[] }) {
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  const seleccionado = opciones.some((o) => o.path === actual) ? actual : src;
+  const paginaSeleccionada = seleccionado(opciones, src, actual);
 
   function refrescar() {
     if (document.hidden) return;
@@ -59,14 +61,32 @@ export function EstudioShell({ opciones }: { opciones: Opcion[] }) {
     );
   }
 
+  const pendienteRef = useRef(false);
+
   useEffect(() => {
     const source = new EventSource("/api/estudio/eventos");
     source.onopen = () => setConexion("conectado");
     source.onerror = () => setConexion("reconectando");
     source.onmessage = () => {
-      if (autoRef.current) refrescar();
+      if (!autoRef.current) return;
+      if (document.hidden) {
+        pendienteRef.current = true;
+        return;
+      }
+      refrescar();
     };
     return () => source.close();
+  }, []);
+
+  useEffect(() => {
+    function onVisibilityChange() {
+      if (!document.hidden && pendienteRef.current) {
+        pendienteRef.current = false;
+        refrescar();
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, []);
 
   return (
@@ -93,17 +113,28 @@ export function EstudioShell({ opciones }: { opciones: Opcion[] }) {
                     conexion === "conectado" ? "bg-burdeos" : "bg-caramel"
                   }`}
                 />
-                {conexion === "conectado" ? "Conectado" : "Reconectando…"}
+                {conexion === "conectando"
+                  ? "Conectando…"
+                  : conexion === "conectado"
+                    ? "Conectado"
+                    : "Reconectando…"}
               </span>
               <label className="sr-only" htmlFor="estudio-pagina">
                 Página
               </label>
               <select
                 id="estudio-pagina"
-                value={seleccionado}
+                value={paginaSeleccionada}
                 onChange={(e) => {
-                  setSrc(e.target.value);
-                  setActual(e.target.value);
+                  const valor = e.target.value;
+                  const cambio = decidirCambio(valor, src, actual);
+                  if (cambio.tipo === "remontar") {
+                    setSrc(valor);
+                    setActual(valor);
+                  } else if (cambio.tipo === "navegar") {
+                    previewRef.current?.contentWindow?.location.replace(valor);
+                    setActual(valor);
+                  }
                 }}
                 className="border border-line bg-porcelain px-2 py-1 text-sm focus-visible:outline-2 focus-visible:outline-caramel"
               >

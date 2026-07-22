@@ -1,5 +1,3 @@
-export const dynamic = "force-dynamic";
-
 // Dev-only: streams a debounced event whenever content or images change,
 // so El Estudio can refresh its preview the moment a save lands.
 export async function GET() {
