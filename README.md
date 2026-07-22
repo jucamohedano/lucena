@@ -32,4 +32,5 @@ Products live in `src/data/products.ts`; images in `public/galletas/`.
 - Replace the `Origin`-header trust in `src/app/api/checkout/route.ts`
   with an `APP_URL` env var (see final review note).
 - Swap placeholder images and copy for real content.
+- Las páginas legales son borradores — revisión profesional obligatoria antes de vender.
 - Switch to live Stripe keys only when the above is done.

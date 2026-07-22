@@ -113,6 +113,26 @@ export default async function RootLayout({
           <footer className="bg-burdeos">
             <div className="mx-auto max-w-5xl px-6 py-10 text-sm text-porcelain/70">
               <p>{pieDePagina}</p>
+              <nav className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+                <Link
+                  href="/aviso-legal"
+                  className="text-xs text-porcelain/70 transition-colors hover:text-porcelain focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+                >
+                  Aviso legal
+                </Link>
+                <Link
+                  href="/privacidad"
+                  className="text-xs text-porcelain/70 transition-colors hover:text-porcelain focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+                >
+                  Privacidad
+                </Link>
+                <Link
+                  href="/condiciones-de-venta"
+                  className="text-xs text-porcelain/70 transition-colors hover:text-porcelain focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+                >
+                  Condiciones de venta
+                </Link>
+              </nav>
             </div>
           </footer>
           <CestaPanel />
