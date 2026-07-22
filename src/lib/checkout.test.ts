@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { products } from "@/data/products";
 import {
   ESTUCHE_SIZE,
   MAX_QUANTITY,
@@ -15,12 +14,26 @@ import {
 
 const ESTUCHE_PRICE_CENTS = 1750;
 
-const catalog: CatalogProduct[] = products.map((p) => ({
-  slug: p.slug,
-  name: p.name,
-  description: p.description,
-  priceCents: p.priceCents,
-}));
+const catalog: CatalogProduct[] = [
+  {
+    slug: "almendra-y-miel",
+    name: "Almendra y Miel",
+    description: "Galleta de prueba.",
+    priceCents: 1400,
+  },
+  {
+    slug: "chocolate-70",
+    name: "Chocolate 70%",
+    description: "Galleta de prueba.",
+    priceCents: 1500,
+  },
+  {
+    slug: "pistacho",
+    name: "Pistacho",
+    description: "Galleta de prueba.",
+    priceCents: 1650,
+  },
+];
 
 const valid = { slug: catalog[0].slug, quantity: 2 };
 
@@ -145,7 +158,7 @@ describe("parseEstucheRequest", () => {
 describe("buildEstucheSessionParams", () => {
   it("builds one fixed-price line item describing the mix", () => {
     const selections = [
-      { product: catalog[4], count: 4 },
+      { product: catalog[2], count: 4 },
       { product: catalog[1], count: 8 },
     ];
     const params = buildEstucheSessionParams(
@@ -162,7 +175,7 @@ describe("buildEstucheSessionParams", () => {
           currency: "eur",
           product_data: {
             name: `Estuche personalizado (${ESTUCHE_SIZE} galletas)`,
-            description: `4× ${catalog[4].name}, 8× ${catalog[1].name}`,
+            description: `4× ${catalog[2].name}, 8× ${catalog[1].name}`,
           },
           unit_amount: ESTUCHE_PRICE_CENTS,
         },

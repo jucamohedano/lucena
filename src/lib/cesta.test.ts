@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { products } from "@/data/products";
 import { MAX_QUANTITY, type CatalogProduct } from "@/lib/checkout";
 import {
   addEstuche,
@@ -14,12 +13,26 @@ import {
 
 const ESTUCHE_PRICE_CENTS = 1750;
 
-const catalog: CatalogProduct[] = products.map((p) => ({
-  slug: p.slug,
-  name: p.name,
-  description: p.description,
-  priceCents: p.priceCents,
-}));
+const catalog: CatalogProduct[] = [
+  {
+    slug: "almendra-y-miel",
+    name: "Almendra y Miel",
+    description: "Galleta de prueba.",
+    priceCents: 1400,
+  },
+  {
+    slug: "chocolate-70",
+    name: "Chocolate 70%",
+    description: "Galleta de prueba.",
+    priceCents: 1500,
+  },
+  {
+    slug: "pistacho",
+    name: "Pistacho",
+    description: "Galleta de prueba.",
+    priceCents: 1650,
+  },
+];
 
 const slugA = catalog[0].slug;
 const slugB = catalog[1].slug;
