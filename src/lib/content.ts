@@ -44,6 +44,7 @@ export const RESERVED_SLUGS = [
   "cancelado",
   "keystatic",
   "api",
+  "estudio",
 ];
 
 const reader = createReader(process.cwd(), keystaticConfig);
