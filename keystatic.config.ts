@@ -1,10 +1,10 @@
 import { collection, config, fields, singleton } from "@keystatic/core";
 
 export default config({
-  storage: {
-    kind: "github",
-    repo: { owner: "jucamohedano", name: "lucena" },
-  },
+  storage:
+    process.env.NODE_ENV === "development"
+      ? { kind: "local" }
+      : { kind: "github", repo: { owner: "jucamohedano", name: "lucena" } },
   ui: { brand: { name: "Lucena" } },
   collections: {
     categorias: collection({
