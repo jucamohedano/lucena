@@ -25,7 +25,7 @@ export function ProductCard({ product }: { product: Product }) {
         {product.notes.map((note) => (
           <li
             key={note}
-            className="rounded-full border border-laurel/40 px-3 py-1 text-xs text-laurel"
+            className="rounded-full border border-burdeos/40 px-3 py-1 text-xs text-burdeos"
           >
             {note}
           </li>

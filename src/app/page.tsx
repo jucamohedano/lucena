@@ -51,7 +51,7 @@ export default function Home() {
             elegimos uno a uno. No sabemos hacerlas más rápido. Sabemos
             hacerlas mejor.
           </p>
-          <p className="mt-8 max-w-2xl font-display text-xl text-laurel">
+          <p className="mt-8 max-w-2xl font-display text-xl text-burdeos">
             «Empecé horneando en la cocina de mi madre, en Lucena. Horneamos
             dos veces por semana; cuando se acaba, se acaba.»
           </p>
@@ -67,7 +67,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-laurel text-porcelain">
+      <section className="bg-burdeos text-porcelain">
         <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-10 px-6 py-20 md:grid-cols-2">
           <div>
             <p className="text-sm uppercase tracking-[0.25em] text-porcelain/70">
@@ -82,7 +82,7 @@ export default function Home() {
             </p>
             <Link
               href="/estuche"
-              className="mt-8 inline-block border border-porcelain px-8 py-3 text-sm uppercase tracking-widest transition-colors hover:bg-porcelain hover:text-laurel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-porcelain"
+              className="mt-8 inline-block border border-porcelain px-8 py-3 text-sm uppercase tracking-widest transition-colors hover:bg-porcelain hover:text-burdeos focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-porcelain"
             >
               Crea tu estuche
             </Link>

@@ -92,7 +92,7 @@ export function EstucheBuilder() {
           type="button"
           onClick={handleBuy}
           disabled={total !== ESTUCHE_SIZE || status === "loading"}
-          className="border border-ink bg-ink px-8 py-3 text-sm uppercase tracking-widest text-porcelain transition-colors enabled:hover:border-laurel enabled:hover:bg-laurel disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+          className="border border-ink bg-ink px-8 py-3 text-sm uppercase tracking-widest text-porcelain transition-colors enabled:hover:border-burdeos enabled:hover:bg-burdeos disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
         >
           {status === "loading"
             ? "Un momento…"

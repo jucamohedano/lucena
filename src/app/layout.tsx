@@ -64,7 +64,7 @@ export default function RootLayout({
           </div>
         </header>
         <main>{children}</main>
-        <footer className="bg-laurel">
+        <footer className="bg-burdeos">
           <div className="mx-auto max-w-5xl px-6 py-10 text-sm text-porcelain/70">
             <p>Lucena — obrador artesano. Hecho a mano, en pequeñas tandas.</p>
           </div>

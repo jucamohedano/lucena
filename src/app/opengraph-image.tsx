@@ -31,7 +31,7 @@ export default async function OgImage() {
         <div style={{ marginTop: 16, fontSize: 140, fontFamily: "Prata" }}>
           Lucena
         </div>
-        <div style={{ marginTop: 24, width: 140, height: 6, backgroundColor: "#42503c" }} />
+        <div style={{ marginTop: 24, width: 140, height: 6, backgroundColor: "#6f2434" }} />
         <div style={{ marginTop: 24, fontSize: 36, color: "#221d18" }}>
           Las mejores galletas del mundo se hacen a mano.
         </div>

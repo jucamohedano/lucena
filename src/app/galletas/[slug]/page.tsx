@@ -34,7 +34,7 @@ export default async function ProductPage({
           {product.notes.map((note) => (
             <li
               key={note}
-              className="rounded-full border border-laurel/40 px-3 py-1 text-xs text-laurel"
+              className="rounded-full border border-burdeos/40 px-3 py-1 text-xs text-burdeos"
             >
               {note}
             </li>
@@ -55,7 +55,7 @@ export default async function ProductPage({
           ))}
         </dl>
         <p className="mt-6 leading-relaxed text-ink/70">{product.description}</p>
-        <h2 className="mt-8 text-sm uppercase tracking-[0.25em] text-laurel">
+        <h2 className="mt-8 text-sm uppercase tracking-[0.25em] text-burdeos">
           Ingredientes con nombre propio
         </h2>
         <ul className="mt-3 space-y-2">
