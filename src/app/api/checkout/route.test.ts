@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ESTUCHE_PRICE_CENTS, products } from "@/data/products";
+import { getEstucheContenido, getProductos } from "@/lib/content";
 
 const createSession = vi.fn();
 
@@ -30,8 +30,9 @@ describe("POST /api/checkout", () => {
 
   it("returns the session URL for a valid request", async () => {
     createSession.mockResolvedValue({ url: "https://checkout.stripe.com/c/test" });
+    const productos = await getProductos();
 
-    const res = await POST(request({ slug: products[0].slug, quantity: 2 }));
+    const res = await POST(request({ slug: productos[0].slug, quantity: 2 }));
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ url: "https://checkout.stripe.com/c/test" });
@@ -62,7 +63,8 @@ describe("POST /api/checkout", () => {
   it("returns 500 when Stripe fails", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     createSession.mockRejectedValue(new Error("stripe down"));
-    const res = await POST(request({ slug: products[0].slug, quantity: 1 }));
+    const productos = await getProductos();
+    const res = await POST(request({ slug: productos[0].slug, quantity: 1 }));
     expect(res.status).toBe(500);
     expect((await res.json()).error).toBeTruthy();
     expect(errorSpy).toHaveBeenCalled();
@@ -72,7 +74,8 @@ describe("POST /api/checkout", () => {
   it("returns 500 when the Stripe key is not configured", async () => {
     vi.stubEnv("STRIPE_SECRET_KEY", "");
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const res = await POST(request({ slug: products[0].slug, quantity: 1 }));
+    const productos = await getProductos();
+    const res = await POST(request({ slug: productos[0].slug, quantity: 1 }));
     expect(res.status).toBe(500);
     expect(createSession).not.toHaveBeenCalled();
     expect(errorSpy).toHaveBeenCalled();
@@ -81,8 +84,12 @@ describe("POST /api/checkout", () => {
 
   it("returns the session URL for a valid estuche", async () => {
     createSession.mockResolvedValue({ url: "https://checkout.stripe.com/c/estuche" });
+    const [productos, estuche] = await Promise.all([
+      getProductos(),
+      getEstucheContenido(),
+    ]);
 
-    const res = await POST(request({ estuche: { [products[0].slug]: 12 } }));
+    const res = await POST(request({ estuche: { [productos[0].slug]: 12 } }));
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ url: "https://checkout.stripe.com/c/estuche" });
@@ -90,7 +97,7 @@ describe("POST /api/checkout", () => {
       expect.objectContaining({
         line_items: [
           expect.objectContaining({
-            price_data: expect.objectContaining({ unit_amount: ESTUCHE_PRICE_CENTS }),
+            price_data: expect.objectContaining({ unit_amount: estuche.precioCents }),
             quantity: 1,
           }),
         ],
@@ -99,15 +106,17 @@ describe("POST /api/checkout", () => {
   });
 
   it("returns 400 for an estuche that does not sum to 12", async () => {
-    const res = await POST(request({ estuche: { [products[0].slug]: 5 } }));
+    const productos = await getProductos();
+    const res = await POST(request({ estuche: { [productos[0].slug]: 5 } }));
     expect(res.status).toBe(400);
     expect(createSession).not.toHaveBeenCalled();
   });
 
   it("returns the session URL for a valid lines body", async () => {
     createSession.mockResolvedValue({ url: "https://checkout.stripe.com/c/lines" });
+    const productos = await getProductos();
     const res = await POST(
-      request({ lines: [{ kind: "producto", slug: products[0].slug, quantity: 2 }] }),
+      request({ lines: [{ kind: "producto", slug: productos[0].slug, quantity: 2 }] }),
     );
     expect(res.status).toBe(200);
     expect(createSession).toHaveBeenCalledWith(

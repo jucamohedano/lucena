@@ -4,6 +4,8 @@ import Link from "next/link";
 import { CestaHeaderLink } from "@/components/CestaHeaderLink";
 import { CestaPanel } from "@/components/CestaPanel";
 import { CestaProvider } from "@/components/CestaProvider";
+import type { CatalogProduct } from "@/lib/checkout";
+import { getEstucheContenido, getProductos } from "@/lib/content";
 import "./globals.css";
 
 const prata = Prata({
@@ -34,15 +36,26 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [productos, estuche] = await Promise.all([
+    getProductos(),
+    getEstucheContenido(),
+  ]);
+  const catalog: CatalogProduct[] = productos.map((p) => ({
+    slug: p.slug,
+    name: p.nombre,
+    description: p.descripcion,
+    priceCents: p.priceCents,
+  }));
+
   return (
     <html lang="es" className={`${prata.variable} ${workSans.variable}`}>
       <body className="bg-porcelain font-body text-ink antialiased">
-        <CestaProvider>
+        <CestaProvider catalog={catalog} estuchePriceCents={estuche.precioCents ?? 0}>
           <header className="border-b border-line">
             <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
               <Link

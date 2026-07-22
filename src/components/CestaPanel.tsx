@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ESTUCHE_PRICE_CENTS, products } from "@/data/products";
 import { MAX_QUANTITY } from "@/lib/checkout";
 import { totalCents, type CestaLine } from "@/lib/cesta";
 import { formatPriceEUR } from "@/lib/format";
@@ -10,8 +9,15 @@ import { useCesta } from "@/components/CestaProvider";
 import { estucheMixLabel, useCestaCheckout } from "@/components/cesta-shared";
 
 export function CestaPanel() {
-  const { cesta, panelOpen, closePanel, removeLineAt, setQuantityAt } =
-    useCesta();
+  const {
+    cesta,
+    panelOpen,
+    closePanel,
+    removeLineAt,
+    setQuantityAt,
+    catalog,
+    estuchePriceCents,
+  } = useCesta();
   const { status, startCheckout } = useCestaCheckout();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -36,7 +42,7 @@ export function CestaPanel() {
 
   function renderLine(line: CestaLine, index: number) {
     if (line.kind === "producto") {
-      const product = products.find((p) => p.slug === line.slug);
+      const product = catalog.find((p) => p.slug === line.slug);
       if (!product) return null;
       return (
         <li key={index} className="flex items-center justify-between gap-4 py-4">
@@ -93,7 +99,7 @@ export function CestaPanel() {
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <p className="text-sm text-ink/60">
-            {formatPriceEUR(ESTUCHE_PRICE_CENTS)}
+            {formatPriceEUR(estuchePriceCents)}
           </p>
           <button
             type="button"
@@ -148,7 +154,7 @@ export function CestaPanel() {
           <div className="mb-4 flex items-center justify-between">
             <span className="text-sm text-ink/60">Total</span>
             <span className="font-display text-xl" aria-live="polite">
-              {formatPriceEUR(totalCents(cesta, products))}
+              {formatPriceEUR(totalCents(cesta, catalog, estuchePriceCents))}
             </span>
           </div>
           <button

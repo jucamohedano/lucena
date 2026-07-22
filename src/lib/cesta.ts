@@ -1,5 +1,4 @@
-import { ESTUCHE_PRICE_CENTS, type Product } from "@/data/products";
-import { MAX_QUANTITY } from "@/lib/checkout";
+import { MAX_QUANTITY, type CatalogProduct } from "@/lib/checkout";
 
 export type CestaLine =
   | { kind: "producto"; slug: string; quantity: number }
@@ -58,9 +57,13 @@ export function countItems(cesta: Cesta): number {
   );
 }
 
-export function totalCents(cesta: Cesta, catalog: Product[]): number {
+export function totalCents(
+  cesta: Cesta,
+  catalog: CatalogProduct[],
+  estuchePriceCents: number,
+): number {
   return cesta.lines.reduce((sum, l) => {
-    if (l.kind === "estuche") return sum + ESTUCHE_PRICE_CENTS;
+    if (l.kind === "estuche") return sum + estuchePriceCents;
     const product = catalog.find((p) => p.slug === l.slug);
     return product ? sum + product.priceCents * l.quantity : sum;
   }, 0);

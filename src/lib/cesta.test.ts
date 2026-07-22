@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ESTUCHE_PRICE_CENTS, products } from "@/data/products";
-import { MAX_QUANTITY } from "@/lib/checkout";
+import { products } from "@/data/products";
+import { MAX_QUANTITY, type CatalogProduct } from "@/lib/checkout";
 import {
   addEstuche,
   addProduct,
@@ -12,8 +12,17 @@ import {
   totalCents,
 } from "@/lib/cesta";
 
-const slugA = products[0].slug;
-const slugB = products[1].slug;
+const ESTUCHE_PRICE_CENTS = 1750;
+
+const catalog: CatalogProduct[] = products.map((p) => ({
+  slug: p.slug,
+  name: p.name,
+  description: p.description,
+  priceCents: p.priceCents,
+}));
+
+const slugA = catalog[0].slug;
+const slugB = catalog[1].slug;
 const mix = { [slugA]: 12 };
 
 describe("cesta logic", () => {
@@ -68,11 +77,11 @@ describe("cesta logic", () => {
     expect(setQuantity(e, 0, 3)).toEqual(e);
   });
 
-  it("totals products by catalog price and estuches at the fixed price", () => {
+  it("totals products by catalog price and estuches at the given price", () => {
     let c = addProduct(emptyCesta(), slugA, 2);
     c = addEstuche(c, mix);
-    expect(totalCents(c, products)).toBe(
-      products[0].priceCents * 2 + ESTUCHE_PRICE_CENTS,
+    expect(totalCents(c, catalog, ESTUCHE_PRICE_CENTS)).toBe(
+      catalog[0].priceCents * 2 + ESTUCHE_PRICE_CENTS,
     );
   });
 

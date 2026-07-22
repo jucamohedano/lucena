@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EstucheBuilder } from "@/components/EstucheBuilder";
+import { getEstucheContenido, getProductos } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Crea tu estuche — Lucena",
@@ -7,7 +8,15 @@ export const metadata: Metadata = {
     "Compón tu propio estuche de doce galletas artesanas eligiendo entre nuestras seis recetas.",
 };
 
-export default function EstuchePage() {
+export default async function EstuchePage() {
+  const [productos, estuche] = await Promise.all([
+    getProductos(),
+    getEstucheContenido(),
+  ]);
+  const galletas = productos
+    .filter((p) => p.categoria === "galletas")
+    .map((p) => ({ slug: p.slug, nombre: p.nombre, sensorial: p.sensorial }));
+
   return (
     <section className="mx-auto max-w-3xl px-6 py-16 sm:py-24">
       <p className="text-sm uppercase tracking-[0.25em] text-caramel">
@@ -29,7 +38,7 @@ export default function EstuchePage() {
       />
       <h2 className="sr-only">Las recetas</h2>
       <div className="mt-10">
-        <EstucheBuilder />
+        <EstucheBuilder productos={galletas} precioCents={estuche.precioCents ?? 0} />
       </div>
     </section>
   );

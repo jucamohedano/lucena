@@ -18,12 +18,15 @@ import {
   setQuantity,
   type Cesta,
 } from "@/lib/cesta";
+import type { CatalogProduct } from "@/lib/checkout";
 
 const STORAGE_KEY = "lucena-cesta";
 
 type CestaContextValue = {
   cesta: Cesta;
   panelOpen: boolean;
+  catalog: CatalogProduct[];
+  estuchePriceCents: number;
   addProductToCesta: (slug: string, quantity: number) => void;
   addEstucheToCesta: (mix: Record<string, number>) => void;
   removeLineAt: (index: number) => void;
@@ -35,7 +38,15 @@ type CestaContextValue = {
 
 const CestaContext = createContext<CestaContextValue | null>(null);
 
-export function CestaProvider({ children }: { children: ReactNode }) {
+export function CestaProvider({
+  children,
+  catalog,
+  estuchePriceCents,
+}: {
+  children: ReactNode;
+  catalog: CatalogProduct[];
+  estuchePriceCents: number;
+}) {
   const [cesta, setCesta] = useState<Cesta>(emptyCesta());
   const [panelOpen, setPanelOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -95,6 +106,8 @@ export function CestaProvider({ children }: { children: ReactNode }) {
     () => ({
       cesta,
       panelOpen,
+      catalog,
+      estuchePriceCents,
       addProductToCesta,
       addEstucheToCesta,
       removeLineAt,
@@ -106,6 +119,8 @@ export function CestaProvider({ children }: { children: ReactNode }) {
     [
       cesta,
       panelOpen,
+      catalog,
+      estuchePriceCents,
       addProductToCesta,
       addEstucheToCesta,
       removeLineAt,

@@ -1,14 +1,20 @@
-import { ESTUCHE_PRICE_CENTS, ESTUCHE_SIZE, type Product, products } from "@/data/products";
-
 export const MAX_QUANTITY = 10;
+export const ESTUCHE_SIZE = 12;
+
+export type CatalogProduct = {
+  slug: string;
+  name: string;
+  description: string;
+  priceCents: number;
+};
 
 export type ParseResult =
-  | { ok: true; product: Product; quantity: number }
+  | { ok: true; product: CatalogProduct; quantity: number }
   | { ok: false; error: string };
 
 export function parseCheckoutRequest(
   body: unknown,
-  catalog: Product[] = products,
+  catalog: CatalogProduct[],
 ): ParseResult {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return { ok: false, error: "Petición no válida" };
@@ -33,7 +39,7 @@ export function parseCheckoutRequest(
 }
 
 export function buildSessionParams(
-  product: Product,
+  product: CatalogProduct,
   quantity: number,
   origin: string,
 ) {
@@ -58,7 +64,7 @@ export function buildSessionParams(
   };
 }
 
-export type EstucheSelection = { product: Product; count: number };
+export type EstucheSelection = { product: CatalogProduct; count: number };
 
 export type EstucheParseResult =
   | { ok: true; selections: EstucheSelection[] }
@@ -66,7 +72,7 @@ export type EstucheParseResult =
 
 export function parseEstucheRequest(
   body: unknown,
-  catalog: Product[] = products,
+  catalog: CatalogProduct[],
 ): EstucheParseResult {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return { ok: false, error: "Petición no válida" };
@@ -98,6 +104,7 @@ export function parseEstucheRequest(
 export function buildEstucheSessionParams(
   selections: EstucheSelection[],
   origin: string,
+  estuchePriceCents: number,
 ) {
   const mix = selections.map((s) => `${s.count}× ${s.product.name}`).join(", ");
   return {
@@ -111,7 +118,7 @@ export function buildEstucheSessionParams(
             name: `Estuche personalizado (${ESTUCHE_SIZE} galletas)`,
             description: mix,
           },
-          unit_amount: ESTUCHE_PRICE_CENTS,
+          unit_amount: estuchePriceCents,
         },
         quantity: 1,
       },
@@ -138,7 +145,8 @@ export type LinesParseResult =
 
 export function parseLinesRequest(
   body: unknown,
-  catalog: Product[] = products,
+  catalog: CatalogProduct[],
+  estuchePriceCents: number,
 ): LinesParseResult {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return { ok: false, error: "Cesta no válida" };
@@ -175,7 +183,8 @@ export function parseLinesRequest(
       const parsed = parseEstucheRequest({ estuche: line.mix }, catalog);
       if (!parsed.ok) return parsed;
       lineItems.push(
-        buildEstucheSessionParams(parsed.selections, "unused").line_items[0],
+        buildEstucheSessionParams(parsed.selections, "unused", estuchePriceCents)
+          .line_items[0],
       );
     } else {
       return { ok: false, error: "Cesta no válida" };

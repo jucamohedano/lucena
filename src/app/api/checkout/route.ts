@@ -1,5 +1,14 @@
 import Stripe from "stripe";
-import { buildEstucheSessionParams, buildSessionParams, parseCheckoutRequest, parseEstucheRequest, buildLinesSessionParams, parseLinesRequest } from "@/lib/checkout";
+import {
+  buildEstucheSessionParams,
+  buildSessionParams,
+  parseCheckoutRequest,
+  parseEstucheRequest,
+  buildLinesSessionParams,
+  parseLinesRequest,
+  type CatalogProduct,
+} from "@/lib/checkout";
+import { getEstucheContenido, getProductos } from "@/lib/content";
 
 const CHECKOUT_FAILED_ERROR =
   "No se ha podido iniciar el pago. Inténtalo de nuevo.";
@@ -14,6 +23,18 @@ export async function POST(req: Request): Promise<Response> {
 
   const origin = req.headers.get("origin") ?? "http://localhost:3000";
 
+  const [productos, estuche] = await Promise.all([
+    getProductos(),
+    getEstucheContenido(),
+  ]);
+  const catalog: CatalogProduct[] = productos.map((p) => ({
+    slug: p.slug,
+    name: p.nombre,
+    description: p.descripcion,
+    priceCents: p.priceCents,
+  }));
+  const estuchePriceCents = estuche.precioCents ?? 0;
+
   let sessionParams;
   if (
     typeof body === "object" &&
@@ -21,7 +42,7 @@ export async function POST(req: Request): Promise<Response> {
     !Array.isArray(body) &&
     "lines" in body
   ) {
-    const parsed = parseLinesRequest(body);
+    const parsed = parseLinesRequest(body, catalog, estuchePriceCents);
     if (!parsed.ok) {
       return Response.json({ error: parsed.error }, { status: 400 });
     }
@@ -32,13 +53,17 @@ export async function POST(req: Request): Promise<Response> {
     !Array.isArray(body) &&
     "estuche" in body
   ) {
-    const parsed = parseEstucheRequest(body);
+    const parsed = parseEstucheRequest(body, catalog);
     if (!parsed.ok) {
       return Response.json({ error: parsed.error }, { status: 400 });
     }
-    sessionParams = buildEstucheSessionParams(parsed.selections, origin);
+    sessionParams = buildEstucheSessionParams(
+      parsed.selections,
+      origin,
+      estuchePriceCents,
+    );
   } else {
-    const parsed = parseCheckoutRequest(body);
+    const parsed = parseCheckoutRequest(body, catalog);
     if (!parsed.ok) {
       return Response.json({ error: parsed.error }, { status: 400 });
     }
