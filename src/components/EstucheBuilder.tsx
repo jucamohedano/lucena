@@ -3,38 +3,28 @@
 import { useState } from "react";
 import { ESTUCHE_PRICE_CENTS, ESTUCHE_SIZE, products } from "@/data/products";
 import { formatPriceEUR } from "@/lib/format";
+import { useCesta } from "@/components/CestaProvider";
 
 export function EstucheBuilder() {
   const [counts, setCounts] = useState<Record<string, number>>({});
-  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const { addEstucheToCesta, openPanel } = useCesta();
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
   const full = total >= ESTUCHE_SIZE;
 
   function adjust(slug: string, delta: number) {
-    setStatus((s) => (s === "error" ? "idle" : s));
     setCounts((current) => ({
       ...current,
       [slug]: Math.max(0, (current[slug] ?? 0) + delta),
     }));
   }
 
-  async function handleBuy() {
-    setStatus("loading");
-    const estuche = Object.fromEntries(
+  function handleAdd() {
+    const mix = Object.fromEntries(
       Object.entries(counts).filter(([, n]) => n > 0),
     );
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ estuche }),
-      });
-      const data: { url?: string } = await res.json();
-      if (!res.ok || !data.url) throw new Error("checkout failed");
-      window.location.assign(data.url);
-    } catch {
-      setStatus("error");
-    }
+    addEstucheToCesta(mix);
+    openPanel();
+    setCounts({});
   }
 
   return (
@@ -57,7 +47,7 @@ export function EstucheBuilder() {
                 <button
                   type="button"
                   aria-label={`Quitar una de ${product.name}`}
-                  disabled={count <= 0 || status === "loading"}
+                  disabled={count <= 0}
                   onClick={() => adjust(product.slug, -1)}
                   className="px-4 py-2 text-lg disabled:opacity-40 enabled:hover:bg-line/50 focus-visible:outline-2 focus-visible:outline-caramel"
                 >
@@ -69,7 +59,7 @@ export function EstucheBuilder() {
                 <button
                   type="button"
                   aria-label={`Añadir una de ${product.name}`}
-                  disabled={full || status === "loading"}
+                  disabled={full}
                   onClick={() => adjust(product.slug, 1)}
                   className="px-4 py-2 text-lg disabled:opacity-40 enabled:hover:bg-line/50 focus-visible:outline-2 focus-visible:outline-caramel"
                 >
@@ -90,20 +80,13 @@ export function EstucheBuilder() {
         </p>
         <button
           type="button"
-          onClick={handleBuy}
-          disabled={total !== ESTUCHE_SIZE || status === "loading"}
+          onClick={handleAdd}
+          disabled={total !== ESTUCHE_SIZE}
           className="border border-ink bg-ink px-8 py-3 text-sm uppercase tracking-widest text-porcelain transition-colors enabled:hover:border-burdeos enabled:hover:bg-burdeos disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
         >
-          {status === "loading"
-            ? "Un momento…"
-            : `Comprar el estuche — ${formatPriceEUR(ESTUCHE_PRICE_CENTS)}`}
+          Añadir el estuche — {formatPriceEUR(ESTUCHE_PRICE_CENTS)}
         </button>
       </div>
-      {status === "error" && (
-        <p role="alert" className="mt-4 text-sm text-error">
-          No se ha podido iniciar el pago. Inténtalo de nuevo.
-        </p>
-      )}
     </div>
   );
 }
