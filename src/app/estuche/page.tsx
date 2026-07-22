@@ -14,7 +14,7 @@ export default async function EstuchePage() {
     getEstucheContenido(),
   ]);
   const galletas = productos
-    .filter((p) => p.categoria === "galletas")
+    .filter((p) => p.categoria === "galletas" && p.disponible)
     .map((p) => ({ slug: p.slug, nombre: p.nombre, sensorial: p.sensorial }));
 
   return (

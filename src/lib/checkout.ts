@@ -6,6 +6,7 @@ export type CatalogProduct = {
   name: string;
   description: string;
   priceCents: number;
+  disponible: boolean;
 };
 
 export type ParseResult =
@@ -59,6 +60,9 @@ export function parseCheckoutRequest(
   const product = catalog.find((p) => p.slug === slug);
   if (!product) {
     return { ok: false, error: "Producto no encontrado" };
+  }
+  if (!product.disponible) {
+    return { ok: false, error: "Producto no disponible" };
   }
 
   if (
@@ -126,6 +130,9 @@ export function parseEstucheRequest(
     const product = catalog.find((p) => p.slug === slug);
     if (!product) {
       return { ok: false, error: "Estuche no válido" };
+    }
+    if (!product.disponible) {
+      return { ok: false, error: "Producto no disponible" };
     }
     if (typeof count !== "number" || !Number.isInteger(count) || count < 1) {
       return { ok: false, error: "Estuche no válido" };

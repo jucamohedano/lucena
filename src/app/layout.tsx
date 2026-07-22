@@ -59,6 +59,7 @@ export default async function RootLayout({
     name: p.nombre,
     description: p.descripcion,
     priceCents: p.priceCents,
+    disponible: p.disponible,
   }));
   const navCategorias = categorias.filter((c) => c.mostrarEnMenu);
   const navPaginas = paginas.filter((p) => p.mostrarEnMenu);

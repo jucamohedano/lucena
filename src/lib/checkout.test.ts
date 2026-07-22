@@ -20,18 +20,28 @@ const catalog: CatalogProduct[] = [
     name: "Almendra y Miel",
     description: "Galleta de prueba.",
     priceCents: 1400,
+    disponible: true,
   },
   {
     slug: "chocolate-70",
     name: "Chocolate 70%",
     description: "Galleta de prueba.",
     priceCents: 1500,
+    disponible: true,
   },
   {
     slug: "pistacho",
     name: "Pistacho",
     description: "Galleta de prueba.",
     priceCents: 1650,
+    disponible: true,
+  },
+  {
+    slug: "turron",
+    name: "Turrón",
+    description: "Galleta de prueba, agotada.",
+    priceCents: 1600,
+    disponible: false,
   },
 ];
 
@@ -70,6 +80,11 @@ describe("parseCheckoutRequest", () => {
     expect(
       parseCheckoutRequest({ slug: valid.slug, quantity: MAX_QUANTITY }, catalog).ok,
     ).toBe(true);
+  });
+
+  it("rejects an unavailable product", () => {
+    const result = parseCheckoutRequest({ slug: "turron", quantity: 1 }, catalog);
+    expect(result).toEqual({ ok: false, error: "Producto no disponible" });
   });
 });
 
@@ -203,6 +218,14 @@ describe("parseEstucheRequest", () => {
       ok: false,
       error: "Estuche no válido",
     });
+  });
+
+  it("rejects a mix containing an unavailable product", () => {
+    const result = parseEstucheRequest(
+      { estuche: { turron: ESTUCHE_SIZE } },
+      catalog,
+    );
+    expect(result).toEqual({ ok: false, error: "Producto no disponible" });
   });
 });
 
@@ -342,6 +365,24 @@ describe("parseLinesRequest", () => {
         ESTUCHE_PRICE_CENTS,
       ),
     ).toEqual({ ok: false, error: "Estuche no válido" });
+  });
+
+  it("rejects a producto line for an unavailable product", () => {
+    const result = parseLinesRequest(
+      { lines: [{ kind: "producto", slug: "turron", quantity: 1 }] },
+      catalog,
+      ESTUCHE_PRICE_CENTS,
+    );
+    expect(result).toEqual({ ok: false, error: "Producto no disponible" });
+  });
+
+  it("rejects an estuche line whose mix contains an unavailable product", () => {
+    const result = parseLinesRequest(
+      { lines: [{ kind: "estuche", mix: { turron: ESTUCHE_SIZE } }] },
+      catalog,
+      ESTUCHE_PRICE_CENTS,
+    );
+    expect(result).toEqual({ ok: false, error: "Producto no disponible" });
   });
 });
 

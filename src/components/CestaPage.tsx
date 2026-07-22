@@ -127,14 +127,14 @@ export function CestaPage() {
           <button
             type="button"
             onClick={handleCheckout}
-            disabled={status === "loading"}
+            disabled={status.kind === "loading"}
             className="mt-6 w-full border border-ink bg-ink px-8 py-3 text-sm uppercase tracking-widest text-porcelain transition-colors enabled:hover:border-burdeos enabled:hover:bg-burdeos disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel sm:w-auto"
           >
-            {status === "loading" ? "Un momento…" : "Finalizar compra"}
+            {status.kind === "loading" ? "Un momento…" : "Finalizar compra"}
           </button>
-          {status === "error" && (
+          {status.kind === "error" && (
             <p role="alert" className="mt-4 text-sm text-error">
-              No se ha podido iniciar el pago. Inténtalo de nuevo.
+              {status.message}
             </p>
           )}
         </>

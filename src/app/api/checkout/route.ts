@@ -33,6 +33,7 @@ export async function POST(req: Request): Promise<Response> {
     name: p.nombre,
     description: p.descripcion,
     priceCents: p.priceCents,
+    disponible: p.disponible,
   }));
   const estuchePriceCents = estuche.precioCents ?? 0;
 

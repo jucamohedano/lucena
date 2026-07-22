@@ -17,22 +17,33 @@ export function estucheMixLabel(
     .join(", ");
 }
 
+export const CHECKOUT_FAILED_ERROR =
+  "No se ha podido iniciar el pago. Inténtalo de nuevo.";
+
+export type CheckoutStatus =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "error"; message: string };
+
 export function useCestaCheckout() {
-  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [status, setStatus] = useState<CheckoutStatus>({ kind: "idle" });
 
   async function startCheckout(lines: CestaLine[]) {
-    setStatus("loading");
+    setStatus({ kind: "loading" });
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ lines }),
       });
-      const data: { url?: string } = await res.json();
-      if (!res.ok || !data.url) throw new Error("checkout failed");
+      const data: { url?: string; error?: string } = await res.json();
+      if (!res.ok || !data.url) {
+        setStatus({ kind: "error", message: data.error ?? CHECKOUT_FAILED_ERROR });
+        return;
+      }
       window.location.assign(data.url);
     } catch {
-      setStatus("error");
+      setStatus({ kind: "error", message: CHECKOUT_FAILED_ERROR });
     }
   }
 

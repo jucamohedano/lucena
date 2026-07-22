@@ -18,7 +18,14 @@ export function ProductCard({ product }: { product: Producto }) {
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-4">
         <h3 className="font-display text-lg">{product.nombre}</h3>
-        <p className="text-sm text-ink/60">{formatPriceEUR(product.priceCents)}</p>
+        <div className="flex items-center gap-2">
+          {!product.disponible && (
+            <span className="rounded-full border border-burdeos/40 px-3 py-1 text-xs text-burdeos">
+              Agotado
+            </span>
+          )}
+          <p className="text-sm text-ink/60">{formatPriceEUR(product.priceCents)}</p>
+        </div>
       </div>
       <p className="mt-1 text-sm italic text-ink/60">{product.sensorial}</p>
       <ul className="mt-3 flex flex-wrap gap-2">

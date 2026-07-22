@@ -19,18 +19,21 @@ const catalog: CatalogProduct[] = [
     name: "Almendra y Miel",
     description: "Galleta de prueba.",
     priceCents: 1400,
+    disponible: true,
   },
   {
     slug: "chocolate-70",
     name: "Chocolate 70%",
     description: "Galleta de prueba.",
     priceCents: 1500,
+    disponible: true,
   },
   {
     slug: "pistacho",
     name: "Pistacho",
     description: "Galleta de prueba.",
     priceCents: 1650,
+    disponible: true,
   },
 ];
 

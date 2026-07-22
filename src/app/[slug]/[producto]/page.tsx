@@ -50,11 +50,19 @@ export default async function ProductPage({
             </li>
           ))}
         </ul>
-        <p className="mt-8 font-display text-2xl">
-          {formatPriceEUR(product.priceCents)}
-        </p>
-        <p className="text-xs text-ink/70">IVA incluido</p>
-        <BuyButton slug={product.slug} />
+        {product.disponible ? (
+          <>
+            <p className="mt-8 font-display text-2xl">
+              {formatPriceEUR(product.priceCents)}
+            </p>
+            <p className="text-xs text-ink/70">IVA incluido</p>
+            <BuyButton slug={product.slug} />
+          </>
+        ) : (
+          <p className="mt-8 font-display text-xl text-burdeos">
+            Agotado — vuelve pronto.
+          </p>
+        )}
         <dl className="mt-10 grid grid-cols-1 gap-4 border-y border-line py-6 sm:grid-cols-3">
           {FICHA.map((f) => (
             <div key={f.label}>
