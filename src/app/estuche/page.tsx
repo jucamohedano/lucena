@@ -5,7 +5,7 @@ import { getEstucheContenido, getProductos } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Crea tu estuche — Lucena",
   description:
-    "Compón tu propio estuche de doce galletas artesanas eligiendo entre nuestras seis recetas.",
+    "Compón tu propio estuche de doce galletas artesanas eligiendo entre nuestras recetas.",
 };
 
 export default async function EstuchePage() {
