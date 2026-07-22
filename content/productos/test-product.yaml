@@ -1,0 +1,13 @@
+nombre: test-product
+categoria: galletas
+descripcion: test-description
+notas:
+  - nota-de-cata-test-1
+  - nota-de-cata-test-2
+  - nota-de-cata-test-3
+ingredientes:
+  - ingredient-test-1
+  - ingredient-test-2
+precioCents: 190
+disponible: true
+formato: Caja de doce galletas
