@@ -3,10 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Allow phones/tablets on the local network to use the dev server
   allowedDevOrigins: ["192.168.50.252"],
-  // The checkout route reads content/ from disk at request time; on
-  // serverless hosts the files must be traced into the function bundle.
+  // The root layout (nav, footer, basket catalog) reads content/ from disk
+  // on every dynamically-rendered route, so the files must be traced into
+  // every function bundle, not just the checkout route.
   outputFileTracingIncludes: {
-    "/api/checkout": ["./content/**/*"],
+    "/**": ["./content/**/*"],
   },
   images: {
     // Content images (product photos) are currently SVG placeholders from
