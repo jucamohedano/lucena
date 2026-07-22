@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { BuyButton } from "@/components/BuyButton";
 import { formatPriceEUR } from "@/lib/format";
@@ -17,6 +19,21 @@ export async function generateStaticParams() {
   return productos.map((p) => ({ slug: p.categoria, producto: p.slug }));
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; producto: string }>;
+}): Promise<Metadata> {
+  const { slug, producto } = await params;
+  const product = await getProducto(producto);
+  if (!product || product.categoria !== slug) return {};
+
+  return {
+    title: `${product.nombre} — Lucena`,
+    description: product.sensorial,
+  };
+}
+
 export default async function ProductPage({
   params,
 }: {
@@ -29,8 +46,14 @@ export default async function ProductPage({
   return (
     <article className="mx-auto grid max-w-5xl grid-cols-1 gap-12 px-6 py-16 sm:py-24 md:grid-cols-2">
       <div className="border border-line bg-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={product.imagen} alt={product.nombre} className="aspect-square w-full" />
+        <Image
+          src={product.imagen}
+          alt={product.nombre}
+          width={800}
+          height={800}
+          sizes="(min-width: 768px) 50vw, 100vw"
+          className="aspect-square w-full"
+        />
       </div>
       <div className="flex flex-col justify-center">
         <p className="text-sm uppercase tracking-[0.25em] text-caramel">

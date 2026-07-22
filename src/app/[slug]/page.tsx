@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DocumentRenderer, type DocumentRendererProps } from "@keystatic/core/renderer";
 import { ProductCard } from "@/components/ProductCard";
@@ -12,6 +13,33 @@ export async function generateStaticParams() {
     ...categorias.map((c) => ({ slug: c.slug })),
     ...paginas.map((p) => ({ slug: p.slug })),
   ];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const [categorias, paginas] = await Promise.all([
+    getCategorias(),
+    getPaginas(),
+  ]);
+
+  const categoria = categorias.find((c) => c.slug === slug);
+  if (categoria) {
+    return {
+      title: `${categoria.nombre} — Lucena`,
+      description: categoria.descripcion,
+    };
+  }
+
+  const pagina = paginas.find((p) => p.slug === slug);
+  if (pagina) {
+    return { title: `${pagina.titulo} — Lucena` };
+  }
+
+  return {};
 }
 
 export default async function SlugPage({

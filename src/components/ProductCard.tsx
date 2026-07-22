@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Producto } from "@/lib/content";
 import { formatPriceEUR } from "@/lib/format";
@@ -9,10 +10,12 @@ export function ProductCard({ product }: { product: Producto }) {
       className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
     >
       <div className="overflow-hidden border border-line bg-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={product.imagen}
           alt={product.nombre}
+          width={800}
+          height={800}
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="aspect-square w-full transition-transform duration-500 group-hover:scale-[1.03]"
         />
       </div>

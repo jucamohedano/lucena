@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Prata, Work_Sans } from "next/font/google";
 import Link from "next/link";
@@ -137,6 +138,7 @@ export default async function RootLayout({
           </footer>
           <CestaPanel />
         </CestaProvider>
+        <Analytics />
       </body>
     </html>
   );
