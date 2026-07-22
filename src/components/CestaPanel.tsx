@@ -1,27 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ESTUCHE_PRICE_CENTS, products } from "@/data/products";
 import { MAX_QUANTITY } from "@/lib/checkout";
 import { totalCents, type CestaLine } from "@/lib/cesta";
 import { formatPriceEUR } from "@/lib/format";
 import { useCesta } from "@/components/CestaProvider";
-
-function estucheMixLabel(mix: Record<string, number>): string {
-  return Object.entries(mix)
-    .map(([slug, count]) => {
-      const product = products.find((p) => p.slug === slug);
-      return product ? `${count}× ${product.name}` : null;
-    })
-    .filter((label): label is string => label !== null)
-    .join(", ");
-}
+import { estucheMixLabel, useCestaCheckout } from "@/components/cesta-shared";
 
 export function CestaPanel() {
   const { cesta, panelOpen, closePanel, removeLineAt, setQuantityAt } =
     useCesta();
-  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const { status, startCheckout } = useCestaCheckout();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -39,20 +30,8 @@ export function CestaPanel() {
 
   if (!panelOpen) return null;
 
-  async function handleCheckout() {
-    setStatus("loading");
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ lines: cesta.lines }),
-      });
-      const data: { url?: string } = await res.json();
-      if (!res.ok || !data.url) throw new Error("checkout failed");
-      window.location.assign(data.url);
-    } catch {
-      setStatus("error");
-    }
+  function handleCheckout() {
+    return startCheckout(cesta.lines);
   }
 
   function renderLine(line: CestaLine, index: number) {

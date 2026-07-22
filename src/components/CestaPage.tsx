@@ -1,41 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { ESTUCHE_PRICE_CENTS, products } from "@/data/products";
 import { MAX_QUANTITY } from "@/lib/checkout";
 import { totalCents, type CestaLine } from "@/lib/cesta";
 import { formatPriceEUR } from "@/lib/format";
 import { useCesta } from "@/components/CestaProvider";
-
-function estucheMixLabel(mix: Record<string, number>): string {
-  return Object.entries(mix)
-    .map(([slug, count]) => {
-      const product = products.find((p) => p.slug === slug);
-      return product ? `${count}× ${product.name}` : null;
-    })
-    .filter((label): label is string => label !== null)
-    .join(", ");
-}
+import { estucheMixLabel, useCestaCheckout } from "@/components/cesta-shared";
 
 export function CestaPage() {
   const { cesta, removeLineAt, setQuantityAt } = useCesta();
-  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const { status, startCheckout } = useCestaCheckout();
 
-  async function handleCheckout() {
-    setStatus("loading");
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ lines: cesta.lines }),
-      });
-      const data: { url?: string } = await res.json();
-      if (!res.ok || !data.url) throw new Error("checkout failed");
-      window.location.assign(data.url);
-    } catch {
-      setStatus("error");
-    }
+  function handleCheckout() {
+    return startCheckout(cesta.lines);
   }
 
   function renderLine(line: CestaLine, index: number) {
@@ -79,7 +57,7 @@ export function CestaPage() {
             </p>
             <button
               type="button"
-              aria-label="Quitar de la cesta"
+              aria-label={`Quitar ${product.name} de la cesta`}
               onClick={() => removeLineAt(index)}
               className="text-sm text-ink/50 underline-offset-4 hover:text-error hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
             >
@@ -102,7 +80,7 @@ export function CestaPage() {
           </p>
           <button
             type="button"
-            aria-label="Quitar de la cesta"
+            aria-label="Quitar el estuche de la cesta"
             onClick={() => removeLineAt(index)}
             className="text-sm text-ink/50 underline-offset-4 hover:text-error hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
           >
@@ -146,7 +124,7 @@ export function CestaPage() {
           <button
             type="button"
             onClick={handleCheckout}
-            disabled={cesta.lines.length === 0 || status === "loading"}
+            disabled={status === "loading"}
             className="mt-6 w-full border border-ink bg-ink px-8 py-3 text-sm uppercase tracking-widest text-porcelain transition-colors enabled:hover:border-burdeos enabled:hover:bg-burdeos disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel sm:w-auto"
           >
             {status === "loading" ? "Un momento…" : "Finalizar compra"}
