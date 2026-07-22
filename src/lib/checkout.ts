@@ -120,3 +120,76 @@ export function buildEstucheSessionParams(
     cancel_url: `${origin}/cancelado`,
   };
 }
+
+export const MAX_LINES = 20;
+
+type LineItem = {
+  price_data: {
+    currency: string;
+    product_data: { name: string; description: string };
+    unit_amount: number;
+  };
+  quantity: number;
+};
+
+export type LinesParseResult =
+  | { ok: true; lineItems: LineItem[] }
+  | { ok: false; error: string };
+
+export function parseLinesRequest(
+  body: unknown,
+  catalog: Product[] = products,
+): LinesParseResult {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return { ok: false, error: "Cesta no válida" };
+  }
+  const { lines } = body as Record<string, unknown>;
+  if (!Array.isArray(lines) || lines.length < 1 || lines.length > MAX_LINES) {
+    return { ok: false, error: "Cesta no válida" };
+  }
+
+  const lineItems: LineItem[] = [];
+  for (const raw of lines) {
+    if (typeof raw !== "object" || raw === null) {
+      return { ok: false, error: "Cesta no válida" };
+    }
+    const line = raw as Record<string, unknown>;
+    if (line.kind === "producto") {
+      const parsed = parseCheckoutRequest(
+        { slug: line.slug, quantity: line.quantity },
+        catalog,
+      );
+      if (!parsed.ok) return parsed;
+      lineItems.push({
+        price_data: {
+          currency: "eur",
+          product_data: {
+            name: parsed.product.name,
+            description: parsed.product.description,
+          },
+          unit_amount: parsed.product.priceCents,
+        },
+        quantity: parsed.quantity,
+      });
+    } else if (line.kind === "estuche") {
+      const parsed = parseEstucheRequest({ estuche: line.mix }, catalog);
+      if (!parsed.ok) return parsed;
+      lineItems.push(
+        buildEstucheSessionParams(parsed.selections, "unused").line_items[0],
+      );
+    } else {
+      return { ok: false, error: "Cesta no válida" };
+    }
+  }
+  return { ok: true, lineItems };
+}
+
+export function buildLinesSessionParams(lineItems: LineItem[], origin: string) {
+  return {
+    mode: "payment" as const,
+    locale: "es" as const,
+    line_items: lineItems,
+    success_url: `${origin}/gracias`,
+    cancel_url: `${origin}/cancelado`,
+  };
+}

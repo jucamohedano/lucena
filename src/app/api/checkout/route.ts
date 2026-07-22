@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { buildEstucheSessionParams, buildSessionParams, parseCheckoutRequest, parseEstucheRequest } from "@/lib/checkout";
+import { buildEstucheSessionParams, buildSessionParams, parseCheckoutRequest, parseEstucheRequest, buildLinesSessionParams, parseLinesRequest } from "@/lib/checkout";
 
 const CHECKOUT_FAILED_ERROR =
   "No se ha podido iniciar el pago. Inténtalo de nuevo.";
@@ -16,6 +16,17 @@ export async function POST(req: Request): Promise<Response> {
 
   let sessionParams;
   if (
+    typeof body === "object" &&
+    body !== null &&
+    !Array.isArray(body) &&
+    "lines" in body
+  ) {
+    const parsed = parseLinesRequest(body);
+    if (!parsed.ok) {
+      return Response.json({ error: parsed.error }, { status: 400 });
+    }
+    sessionParams = buildLinesSessionParams(parsed.lineItems, origin);
+  } else if (
     typeof body === "object" &&
     body !== null &&
     !Array.isArray(body) &&

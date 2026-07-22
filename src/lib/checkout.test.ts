@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import { ESTUCHE_PRICE_CENTS, ESTUCHE_SIZE, products } from "@/data/products";
 import {
   MAX_QUANTITY,
+  MAX_LINES,
   buildEstucheSessionParams,
   buildSessionParams,
+  buildLinesSessionParams,
   parseCheckoutRequest,
   parseEstucheRequest,
+  parseLinesRequest,
 } from "@/lib/checkout";
 
 const valid = { slug: products[0].slug, quantity: 2 };
@@ -151,5 +154,73 @@ describe("buildEstucheSessionParams", () => {
     ]);
     expect(params.success_url).toBe("http://localhost:3000/gracias");
     expect(params.cancel_url).toBe("http://localhost:3000/cancelado");
+  });
+});
+
+describe("parseLinesRequest", () => {
+  const productLine = { kind: "producto", slug: products[0].slug, quantity: 2 };
+  const estucheLine = { kind: "estuche", mix: { [products[1].slug]: 12 } };
+
+  it("accepts a mixed basket and produces one line item per line", () => {
+    const result = parseLinesRequest({ lines: [productLine, estucheLine] });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.lineItems).toHaveLength(2);
+      expect(result.lineItems[0].price_data.unit_amount).toBe(
+        products[0].priceCents,
+      );
+      expect(result.lineItems[0].quantity).toBe(2);
+      expect(result.lineItems[1].price_data.unit_amount).toBe(
+        ESTUCHE_PRICE_CENTS,
+      );
+    }
+  });
+
+  it.each([
+    null,
+    {},
+    { lines: "x" },
+    { lines: [] },
+    { lines: [{ kind: "otro" }] },
+  ])("rejects structural failure %p with Cesta no válida", (body) => {
+    const result = parseLinesRequest(body);
+    expect(result).toEqual({ ok: false, error: "Cesta no válida" });
+  });
+
+  it("rejects more than MAX_LINES lines", () => {
+    const lines = Array.from({ length: MAX_LINES + 1 }, () => productLine);
+    expect(parseLinesRequest({ lines })).toEqual({
+      ok: false,
+      error: "Cesta no válida",
+    });
+  });
+
+  it("propagates per-line validation errors", () => {
+    expect(
+      parseLinesRequest({ lines: [{ kind: "producto", slug: "no-existe", quantity: 1 }] }),
+    ).toEqual({ ok: false, error: "Producto no encontrado" });
+    expect(
+      parseLinesRequest({ lines: [{ kind: "estuche", mix: { [products[0].slug]: 5 } }] }),
+    ).toEqual({ ok: false, error: "Estuche no válido" });
+  });
+});
+
+describe("buildLinesSessionParams", () => {
+  it("builds a session with all line items and standard fields", () => {
+    const parsed = parseLinesRequest({
+      lines: [
+        { kind: "producto", slug: products[0].slug, quantity: 1 },
+        { kind: "estuche", mix: { [products[1].slug]: 12 } },
+      ],
+    });
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      const params = buildLinesSessionParams(parsed.lineItems, "http://localhost:3000");
+      expect(params.mode).toBe("payment");
+      expect(params.locale).toBe("es");
+      expect(params.line_items).toHaveLength(2);
+      expect(params.success_url).toBe("http://localhost:3000/gracias");
+      expect(params.cancel_url).toBe("http://localhost:3000/cancelado");
+    }
   });
 });

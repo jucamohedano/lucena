@@ -103,4 +103,21 @@ describe("POST /api/checkout", () => {
     expect(res.status).toBe(400);
     expect(createSession).not.toHaveBeenCalled();
   });
+
+  it("returns the session URL for a valid lines body", async () => {
+    createSession.mockResolvedValue({ url: "https://checkout.stripe.com/c/lines" });
+    const res = await POST(
+      request({ lines: [{ kind: "producto", slug: products[0].slug, quantity: 2 }] }),
+    );
+    expect(res.status).toBe(200);
+    expect(createSession).toHaveBeenCalledWith(
+      expect.objectContaining({ line_items: [expect.objectContaining({ quantity: 2 })] }),
+    );
+  });
+
+  it("returns 400 for an empty lines body", async () => {
+    const res = await POST(request({ lines: [] }));
+    expect(res.status).toBe(400);
+    expect(createSession).not.toHaveBeenCalled();
+  });
 });
