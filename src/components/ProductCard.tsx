@@ -32,9 +32,9 @@ export function ProductCard({ product }: { product: Producto }) {
       </div>
       <p className="mt-1 text-sm italic text-ink/60">{product.sensorial}</p>
       <ul className="mt-3 flex flex-wrap gap-2">
-        {product.notas.map((note) => (
+        {product.notas.map((note, i) => (
           <li
-            key={note}
+            key={i}
             className="rounded-full border border-burdeos/40 px-3 py-1 text-xs text-burdeos"
           >
             {note}

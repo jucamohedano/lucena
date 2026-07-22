@@ -64,9 +64,9 @@ export default async function ProductPage({
           {product.sensorial}
         </p>
         <ul className="mt-4 flex flex-wrap gap-2">
-          {product.notas.map((note) => (
+          {product.notas.map((note, i) => (
             <li
-              key={note}
+              key={i}
               className="rounded-full border border-burdeos/40 px-3 py-1 text-xs text-burdeos"
             >
               {note}
@@ -101,8 +101,8 @@ export default async function ProductPage({
           Ingredientes con nombre propio
         </h2>
         <ul className="mt-3 space-y-2">
-          {product.ingredientes.map((line) => (
-            <li key={line} className="text-sm leading-relaxed text-ink/70">
+          {product.ingredientes.map((line, i) => (
+            <li key={i} className="text-sm leading-relaxed text-ink/70">
               {line}
             </li>
           ))}
