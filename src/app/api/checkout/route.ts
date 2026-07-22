@@ -21,7 +21,12 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ error: "Petición no válida" }, { status: 400 });
   }
 
-  const origin = req.headers.get("origin") ?? "http://localhost:3000";
+  // APP_URL wins in deployed environments; the Origin header is a dev
+  // convenience only (attacker-controllable on a public endpoint).
+  const origin =
+    process.env.APP_URL ??
+    req.headers.get("origin") ??
+    "http://localhost:3000";
 
   const [productos, estuche, ajustes] = await Promise.all([
     getProductos(),
