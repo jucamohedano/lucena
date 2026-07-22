@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Prata, Work_Sans } from "next/font/google";
 import Link from "next/link";
+import { CestaHeaderLink } from "@/components/CestaHeaderLink";
+import { CestaPanel } from "@/components/CestaPanel";
+import { CestaProvider } from "@/components/CestaProvider";
 import "./globals.css";
 
 const prata = Prata({
@@ -39,36 +42,40 @@ export default function RootLayout({
   return (
     <html lang="es" className={`${prata.variable} ${workSans.variable}`}>
       <body className="bg-porcelain font-body text-ink antialiased">
-        <header className="border-b border-line">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
-            <Link
-              href="/"
-              className="font-display text-xl tracking-wide focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
-            >
-              Lucena
-            </Link>
-            <nav className="flex items-center gap-6">
+        <CestaProvider>
+          <header className="border-b border-line">
+            <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
               <Link
-                href="/estuche"
-                className="text-sm text-ink/70 transition-colors hover:text-caramel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+                href="/"
+                className="font-display text-xl tracking-wide focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
               >
-                Crea tu estuche
+                Lucena
               </Link>
-              <Link
-                href="/#coleccion"
-                className="text-sm text-ink/70 transition-colors hover:text-caramel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
-              >
-                La colección
-              </Link>
-            </nav>
-          </div>
-        </header>
-        <main>{children}</main>
-        <footer className="bg-burdeos">
-          <div className="mx-auto max-w-5xl px-6 py-10 text-sm text-porcelain/70">
-            <p>Lucena — obrador artesano. Hecho a mano, en pequeñas tandas.</p>
-          </div>
-        </footer>
+              <nav className="flex items-center gap-6">
+                <Link
+                  href="/estuche"
+                  className="text-sm text-ink/70 transition-colors hover:text-caramel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+                >
+                  Crea tu estuche
+                </Link>
+                <Link
+                  href="/#coleccion"
+                  className="text-sm text-ink/70 transition-colors hover:text-caramel focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+                >
+                  La colección
+                </Link>
+                <CestaHeaderLink />
+              </nav>
+            </div>
+          </header>
+          <main>{children}</main>
+          <footer className="bg-burdeos">
+            <div className="mx-auto max-w-5xl px-6 py-10 text-sm text-porcelain/70">
+              <p>Lucena — obrador artesano. Hecho a mano, en pequeñas tandas.</p>
+            </div>
+          </footer>
+          <CestaPanel />
+        </CestaProvider>
       </body>
     </html>
   );
