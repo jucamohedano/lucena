@@ -1,8 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Group, Panel, Separator, useDefaultLayout } from "react-resizable-panels";
 
 type Opcion = { label: string; path: string };
+
+// react-resizable-panels' useDefaultLayout defaults its `storage` param to
+// the bare `localStorage` global, which throws during server rendering
+// (Node has no such global). Supplying our own window-guarded storage keeps
+// the hook SSR-safe without losing persistence on the client.
+const layoutStorage = {
+  getItem: (key: string) =>
+    typeof window === "undefined" ? null : window.localStorage.getItem(key),
+  setItem: (key: string, value: string) => {
+    if (typeof window !== "undefined") window.localStorage.setItem(key, value);
+  },
+};
 
 export function EstudioShell({ opciones }: { opciones: Opcion[] }) {
   const [pagina, setPagina] = useState(opciones[0]?.path ?? "/");
@@ -17,6 +30,11 @@ export function EstudioShell({ opciones }: { opciones: Opcion[] }) {
   const [conexion, setConexion] = useState<
     "conectando" | "conectado" | "reconectando"
   >("conectando");
+
+  const { defaultLayout, onLayoutChanged } = useDefaultLayout({
+    id: "estudio-layout",
+    storage: layoutStorage,
+  });
 
   function refrescar() {
     if (document.hidden) return;
@@ -37,56 +55,67 @@ export function EstudioShell({ opciones }: { opciones: Opcion[] }) {
   }, []);
 
   return (
-    <div className="flex h-screen">
-      <section className="h-full w-1/2 border-r border-line" aria-label="Edición">
-        <iframe src="/keystatic" title="Edición" className="h-full w-full" />
-      </section>
-      <section className="flex h-full w-1/2 flex-col" aria-label="Vista previa">
-        <div
-          className="flex items-center gap-3 border-b border-line bg-white px-4 py-2"
-          title={`Conexión: ${conexion}`}
-        >
-          <span className="font-display text-sm">Vista previa</span>
-          <label className="sr-only" htmlFor="estudio-pagina">
-            Página
-          </label>
-          <select
-            id="estudio-pagina"
-            value={pagina}
-            onChange={(e) => setPagina(e.target.value)}
-            className="border border-line bg-porcelain px-2 py-1 text-sm focus-visible:outline-2 focus-visible:outline-caramel"
-          >
-            {opciones.map((o) => (
-              <option key={o.path} value={o.path}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={refrescar}
-            className="border border-ink px-3 py-1 text-xs uppercase tracking-widest transition-colors enabled:hover:bg-ink enabled:hover:text-porcelain focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-caramel"
-          >
-            Actualizar
-          </button>
-          <label className="flex items-center gap-1 text-xs text-ink/70">
-            <input
-              type="checkbox"
-              checked={auto}
-              onChange={(e) => setAuto(e.target.checked)}
-              className="focus-visible:outline-2 focus-visible:outline-caramel"
+    <div className="h-screen">
+      <Group
+        orientation="horizontal"
+        defaultLayout={defaultLayout}
+        onLayoutChanged={onLayoutChanged}
+      >
+        <Panel id="edicion" defaultSize="50%" minSize="20%">
+          <section className="h-full" aria-label="Edición">
+            <iframe src="/keystatic" title="Edición" className="h-full w-full" />
+          </section>
+        </Panel>
+        <Separator className="w-1 bg-line transition-colors hover:bg-caramel focus-visible:outline-2 focus-visible:outline-caramel data-[separator=active]:bg-caramel" />
+        <Panel id="vista-previa" defaultSize="50%" minSize="20%">
+          <section className="flex h-full flex-col" aria-label="Vista previa">
+            <div
+              className="flex items-center gap-3 border-b border-line bg-white px-4 py-2"
+              title={`Conexión: ${conexion}`}
+            >
+              <span className="font-display text-sm">Vista previa</span>
+              <label className="sr-only" htmlFor="estudio-pagina">
+                Página
+              </label>
+              <select
+                id="estudio-pagina"
+                value={pagina}
+                onChange={(e) => setPagina(e.target.value)}
+                className="border border-line bg-porcelain px-2 py-1 text-sm focus-visible:outline-2 focus-visible:outline-caramel"
+              >
+                {opciones.map((o) => (
+                  <option key={o.path} value={o.path}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={refrescar}
+                className="border border-ink px-3 py-1 text-xs uppercase tracking-widest transition-colors enabled:hover:bg-ink enabled:hover:text-porcelain focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-caramel"
+              >
+                Actualizar
+              </button>
+              <label className="flex items-center gap-1 text-xs text-ink/70">
+                <input
+                  type="checkbox"
+                  checked={auto}
+                  onChange={(e) => setAuto(e.target.checked)}
+                  className="focus-visible:outline-2 focus-visible:outline-caramel"
+                />
+                Auto
+              </label>
+            </div>
+            <iframe
+              ref={previewRef}
+              src={pagina}
+              key={pagina}
+              title="Vista previa"
+              className="w-full flex-1"
             />
-            Auto
-          </label>
-        </div>
-        <iframe
-          ref={previewRef}
-          src={pagina}
-          key={pagina}
-          title="Vista previa"
-          className="w-full flex-1"
-        />
-      </section>
+          </section>
+        </Panel>
+      </Group>
     </div>
   );
 }
