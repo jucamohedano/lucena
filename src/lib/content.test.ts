@@ -126,4 +126,16 @@ describe("content integrity", () => {
       existsSync(join(process.cwd(), "public", "galletas", "estuche.svg")),
     ).toBe(true);
   });
+
+  it("has the páginas the footer links to (aviso-legal, privacidad, condiciones-de-venta)", async () => {
+    const paginas = await getPaginas();
+    const slugs = paginas.map((p) => p.slug);
+    expect(slugs).toEqual(
+      expect.arrayContaining([
+        "aviso-legal",
+        "privacidad",
+        "condiciones-de-venta",
+      ]),
+    );
+  });
 });

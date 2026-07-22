@@ -11,11 +11,12 @@ placeholder until real photography and copy exist.
    (`sk_test_…` from dashboard.stripe.com → test mode → Developers → API keys).
 3. `npm run dev` → http://localhost:3000
 
-## Try the purchase flow
+## Try the basket flow
 
-Pick a cookie, click **Comprar**, and pay with Stripe's test card
-`4242 4242 4242 4242` (any future expiry, any CVC, any name). You'll be
-redirected to `/gracias`. No real money moves in test mode.
+Pick a cookie, click **Añadir a la cesta** (or build an estuche and add it),
+then open the basket panel and click **Finalizar compra**. Pay with Stripe's
+test card `4242 4242 4242 4242` (any future expiry, any CVC, any name).
+You'll be redirected to `/gracias`. No real money moves in test mode.
 
 ## Commands
 
@@ -50,11 +51,14 @@ Qué se edita en cada sección:
 **Los precios se escriben en céntimos, IVA incluido**: por ejemplo,
 `850` significa 8,50 €.
 
-Cada guardado escribe archivos en la carpeta `content/` del repositorio,
-que quedan registrados como commits de git. Hoy funciona en **modo local**
-(guardas y confirmas en tu máquina); al desplegar se pasará al **modo
-GitHub** — un único cambio de configuración en `keystatic.config.ts` — y
-cada guardado del panel creará su commit automáticamente.
+Cada guardado escribe archivos en la carpeta `content/` del repositorio.
+Hoy funciona en **modo local**: el panel guarda esos archivos en tu máquina,
+pero no crea el commit de git por ti — alguien tiene que ejecutar
+`git commit` (y publicar el cambio) después de guardar. Al desplegar se
+pasará al **modo GitHub** — un único cambio de configuración en
+`keystatic.config.ts` — y cada guardado del panel creará su commit
+automáticamente. Los cambios se ven en la web publicada solo tras
+reconstruir y desplegar (en desarrollo se ven al instante).
 
 Recuerda: las páginas legales son borradores — revisión profesional
 obligatoria antes de vender (ver «Before deploying»).

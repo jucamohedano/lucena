@@ -56,9 +56,28 @@ export function CestaProvider({
   // is a one-time read from an external store (localStorage), not a
   // cascading update.
   useEffect(() => {
+    const stored = parseStoredCesta(window.localStorage.getItem(STORAGE_KEY));
+    // Drop "ghost" lines that reference products no longer in the catalog
+    // (removed/renamed since the basket was saved): producto lines by slug,
+    // estuche lines if ANY slug in the mix is unknown. If anything was
+    // dropped, persist the cleaned basket immediately so storage doesn't
+    // keep resurrecting the ghost lines on the next load.
+    const catalogSlugs = new Set(catalog.map((p) => p.slug));
+    const cleanedLines = stored.lines.filter((line) => {
+      if (line.kind === "producto") return catalogSlugs.has(line.slug);
+      return Object.keys(line.mix).every((slug) => catalogSlugs.has(slug));
+    });
+    const cleaned: Cesta =
+      cleanedLines.length === stored.lines.length
+        ? stored
+        : { v: 1, lines: cleanedLines };
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time localStorage hydration, required to avoid SSR mismatch
-    setCesta(parseStoredCesta(window.localStorage.getItem(STORAGE_KEY)));
+    setCesta(cleaned);
+    if (cleaned !== stored) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+    }
     setHydrated(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- catalog is provided once by the server and stable for the lifetime of this provider; this must run exactly once on mount
   }, []);
 
   // Persist every change, but never before hydration has read the
@@ -91,6 +110,15 @@ export function CestaProvider({
   }, []);
 
   const clearCesta = useCallback(() => {
+    // Also remove the storage key synchronously, not just the in-memory
+    // state: on a fresh document load (e.g. the Stripe redirect to
+    // /gracias), this can run BEFORE the hydration effect above, which
+    // would otherwise read the old basket back out of localStorage and
+    // restore it after this call. Clearing storage here means whichever
+    // effect order occurs, hydration reads an empty basket.
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem(STORAGE_KEY);
+    }
     setCesta(emptyCesta());
   }, []);
 

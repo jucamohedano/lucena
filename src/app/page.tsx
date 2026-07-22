@@ -90,7 +90,7 @@ export default async function Home() {
               Doce galletas, a tu gusto.
             </h2>
             <p className="mt-4 max-w-md text-porcelain/80">
-              Elige entre las seis recetas y compón tu propio estuche. Para
+              Elige entre nuestras recetas y compón tu propio estuche. Para
               regalar, o para no compartir.
             </p>
             <Link

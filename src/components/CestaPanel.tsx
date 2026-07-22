@@ -80,7 +80,7 @@ export function CestaPanel() {
               type="button"
               aria-label={`Quitar ${product.name} de la cesta`}
               onClick={() => removeLineAt(index)}
-              className="text-sm text-ink/50 underline-offset-4 hover:text-error hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+              className="text-sm text-ink/70 underline-offset-4 hover:text-error hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
             >
               Quitar
             </button>
@@ -105,7 +105,7 @@ export function CestaPanel() {
             type="button"
             aria-label="Quitar el estuche de la cesta"
             onClick={() => removeLineAt(index)}
-            className="text-sm text-ink/50 underline-offset-4 hover:text-error hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
+            className="text-sm text-ink/70 underline-offset-4 hover:text-error hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-caramel"
           >
             Quitar
           </button>
