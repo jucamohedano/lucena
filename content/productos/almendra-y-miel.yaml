@@ -1,0 +1,15 @@
+nombre: Almendra y Miel
+categoria: galletas
+descripcion: 'Almendra marcona molida a la piedra y miel de azahar de la Subbética. Crujiente por fuera, tierna por dentro: la galleta con la que empezó todo.'
+sensorial: Mantequilla dorada, corazón tierno, un final de miel de azahar.
+notas:
+  - Miel de azahar
+  - Almendra marcona
+  - Canela
+ingredientes:
+  - Almendra marcona — molida a la piedra, da el corazón tierno
+  - Miel de azahar de la Subbética — el dulzor que no empalaga
+precioCents: 1400
+imagen: almendra-y-miel.svg
+disponible: true
+formato: Caja de doce galletas

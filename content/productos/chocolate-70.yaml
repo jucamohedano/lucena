@@ -1,0 +1,15 @@
+nombre: Chocolate 70%
+categoria: galletas
+descripcion: Chocolate negro de origen único al 70%, sal en escamas y masa reposada 24 horas. Intensa, profunda y nada dulzona.
+sensorial: Intensa, profunda, con sal en escamas y nada de estridencia.
+notas:
+  - Cacao de origen único
+  - Sal en escamas
+  - Masa reposada
+ingredientes:
+  - Chocolate 70% de origen único — fundido lento, nunca quemado
+  - Sal en escamas — despierta el cacao en el último bocado
+precioCents: 1500
+imagen: chocolate-70.svg
+disponible: true
+formato: Caja de doce galletas

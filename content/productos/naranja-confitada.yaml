@@ -1,0 +1,15 @@
+nombre: Naranja Confitada
+categoria: galletas
+descripcion: Naranja confitada en casa a fuego lento, ralladura fresca y un toque de canela. El sabor del sur en cada bocado.
+sensorial: Cítrica y luminosa, confitada a fuego lento.
+notas:
+  - Naranja confitada
+  - Ralladura fresca
+  - Canela suave
+ingredientes:
+  - Naranja de la vega — confitada en casa durante seis horas
+  - Canela de Ceilán — un susurro, no un grito
+precioCents: 1450
+imagen: naranja-confitada.svg
+disponible: true
+formato: Caja de doce galletas

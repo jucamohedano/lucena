@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Galleta de limón y romero">
+  <rect width="800" height="800" fill="#f2f1e4"/>
+  <ellipse cx="400" cy="558" rx="250" ry="45" fill="#221d18" opacity="0.10"/>
+  <g transform="rotate(-3 400 400)">
+    <path d="M400 172c126 0 234 94 240 210 6 122-100 228-240 228s-246-106-240-228C166 266 274 172 400 172Z" fill="#e6d98f"/>
+    <path d="M400 192c114 0 212 84 218 188 6 110-90 206-218 206s-224-96-218-206C188 276 286 192 400 192Z" fill="#eee3a4"/>
+    <path d="M330 252c40-28 100-34 152-14" stroke="#f6eebe" stroke-width="18" stroke-linecap="round" fill="none" opacity="0.85"/>
+    <g fill="#c9b96a" opacity="0.5">
+      <circle cx="308" cy="336" r="7"/><circle cx="474" cy="300" r="6"/><circle cx="526" cy="402" r="6"/>
+      <circle cx="300" cy="452" r="5"/><circle cx="440" cy="256" r="5"/><circle cx="510" cy="486" r="6"/>
+    </g>
+    <g stroke="#5d6b4a" stroke-linecap="round" fill="none">
+      <path d="M320 480C360 430 420 380 480 330" stroke-width="8"/>
+      <g stroke-width="9">
+        <path d="M334 462l8-36"/><path d="M352 444l34-6"/>
+        <path d="M370 427l7-36"/><path d="M389 410l34-6"/>
+        <path d="M408 394l8-36"/><path d="M427 378l34-6"/>
+        <path d="M446 362l7-35"/><path d="M465 346l33-7"/>
+        <path d="M480 330l10-34"/><path d="M480 330l30-12"/>
+      </g>
+    </g>
+    <g stroke="#c9b636" stroke-width="8" stroke-linecap="round" fill="none">
+      <path d="M290 330c14-24 42-30 62-14"/>
+      <path d="M474 468c24-10 46-2 54 18"/>
+    </g>
+  </g>
+</svg>

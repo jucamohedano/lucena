@@ -1,0 +1,15 @@
+nombre: Pistacho
+categoria: galletas
+descripcion: Pistacho tostado y molido en el obrador, con un corazón de crema de pistacho puro. La favorita de quienes ya lo han probado todo.
+sensorial: Tostado, cremoso, verde profundo.
+notas:
+  - Pistacho tostado
+  - Crema pura
+  - Flor de sal
+ingredientes:
+  - Pistacho — tostado y molido en el obrador
+  - Crema de pistacho pura — sin aceites añadidos
+precioCents: 1650
+imagen: pistacho.svg
+disponible: true
+formato: Caja de doce galletas

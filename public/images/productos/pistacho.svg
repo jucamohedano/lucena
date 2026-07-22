@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Galleta de pistacho">
+  <rect width="800" height="800" fill="#eef0e6"/>
+  <ellipse cx="400" cy="560" rx="248" ry="46" fill="#221d18" opacity="0.10"/>
+  <g transform="rotate(8 400 400)">
+    <path d="M400 174c134 0 242 94 244 210 2 122-106 224-244 224s-246-102-244-224C158 268 266 174 400 174Z" fill="#cabf7e"/>
+    <path d="M400 194c122 0 220 84 222 188 2 110-96 202-222 202s-224-92-222-202C180 278 278 194 400 194Z" fill="#d6cc90"/>
+    <path d="M328 254c42-28 102-34 154-14" stroke="#e5dda6" stroke-width="18" stroke-linecap="round" fill="none" opacity="0.85"/>
+    <g fill="#ada15e" opacity="0.5">
+      <circle cx="298" cy="340" r="7"/><circle cx="482" cy="296" r="6"/><circle cx="532" cy="408" r="6"/>
+      <circle cx="330" cy="480" r="6"/><circle cx="270" cy="408" r="5"/><circle cx="452" cy="526" r="6"/>
+    </g>
+    <g fill="#7d8f5a">
+      <circle cx="352" cy="318" r="9"/><circle cx="414" cy="300" r="7"/><circle cx="455" cy="352" r="10"/>
+      <circle cx="378" cy="396" r="8"/><circle cx="330" cy="372" r="7"/><circle cx="486" cy="412" r="7"/>
+      <circle cx="300" cy="428" r="6"/>
+      <polygon points="430,330 452,322 458,344 436,352"/>
+      <polygon points="336,336 356,330 362,350 342,358"/>
+      <polygon points="398,352 420,344 428,366 404,372"/>
+      <polygon points="358,428 380,420 388,442 364,450"/>
+    </g>
+    <g transform="rotate(18 450 470)">
+      <ellipse cx="450" cy="462" rx="32" ry="22" fill="#a4b47a"/>
+      <path d="M406 462a48 34 0 0 0 92 6" stroke="#c8b89a" stroke-width="16" stroke-linecap="round" fill="none"/>
+    </g>
+  </g>
+</svg>

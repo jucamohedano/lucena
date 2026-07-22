@@ -1,0 +1,15 @@
+nombre: Vainilla de Madagascar
+categoria: galletas
+descripcion: Vaina de vainilla bourbon infusionada en mantequilla fresca. Sencilla en apariencia, inolvidable en el paladar.
+sensorial: Sencilla en apariencia, inolvidable en el paladar.
+notas:
+  - Vainilla bourbon
+  - Mantequilla fresca
+  - Azúcar mascabado
+ingredientes:
+  - Vaina de vainilla bourbon — infusionada 24 horas en mantequilla
+  - Mantequilla fresca — de lechería, no de fábrica
+precioCents: 1400
+imagen: vainilla-de-madagascar.svg
+disponible: true
+formato: Caja de doce galletas

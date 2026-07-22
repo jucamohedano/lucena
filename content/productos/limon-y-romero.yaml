@@ -1,0 +1,15 @@
+nombre: Limón y Romero
+categoria: galletas
+descripcion: 'Limón de la huerta y romero recién cortado. Fresca, herbácea y sorprendente: nuestra galleta más atrevida.'
+sensorial: Fresca, herbácea, inesperada.
+notas:
+  - Limón de la huerta
+  - Romero recién cortado
+  - Aceite de oliva
+ingredientes:
+  - Limón de la huerta — ralladura del día
+  - Romero — cortado la misma mañana del horneado
+precioCents: 1350
+imagen: limon-y-romero.svg
+disponible: true
+formato: Caja de doce galletas
