@@ -15,7 +15,11 @@ export function EstudioShell({ opciones }: { opciones: Opcion[] }) {
 
   useEffect(() => {
     if (!auto) return;
-    const id = setInterval(refrescar, 2000);
+    const id = setInterval(() => {
+      // Don't reload a preview nobody is looking at.
+      if (document.hidden) return;
+      refrescar();
+    }, 2000);
     return () => clearInterval(id);
   }, [auto]);
 
@@ -64,7 +68,7 @@ export function EstudioShell({ opciones }: { opciones: Opcion[] }) {
           src={pagina}
           key={pagina}
           title="Vista previa"
-          className="h-full w-full flex-1"
+          className="w-full flex-1"
         />
       </section>
     </div>

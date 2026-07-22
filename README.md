@@ -28,6 +28,15 @@ You'll be redirected to `/gracias`. No real money moves in test mode.
 
 Toda la tienda se edita desde el panel de administración, sin tocar código:
 
+- **Desde cualquier sitio:** https://lucena-cyan.vercel.app/keystatic
+  (cuenta de GitHub; los cambios se publican solos en ~1 minuto).
+- **En el obrador, con vista previa instantánea — "El Estudio":** requiere
+  la web de desarrollo (`npm run dev`); abre http://localhost:3000/estudio
+  para editar a la izquierda y ver la web a la derecha (guarda para ver).
+- **Guía para quien edita:** https://lucena-cyan.vercel.app/como-editar
+
+Pasos clásicos del panel local:
+
 1. Arranca el servidor de desarrollo: `npm run dev`
 2. Abre http://localhost:3000/keystatic en el navegador
 
